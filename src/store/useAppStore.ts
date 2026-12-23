@@ -85,8 +85,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   loading: { active: true, progress: 0, label: 'Preparing the building' },
   webgl: true,
   reducedMotion: typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-  walkMode: 'guided',
-  interiorMode: 'pano',
+  walkMode: 'free',
+  interiorMode: '3d',
   stationId: null,
   stationSeq: 0,
   roomId: null,
@@ -126,7 +126,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { selectedApartmentId, project } = get()
     const apt = project.apartments.find((a) => a.id === selectedApartmentId)
     if (!apt || apt.status === 'sold') return
-    set({ stage: 'entering', panel: 'none', walkMode: 'guided' })
+    set({ stage: 'entering', panel: 'none', interiorMode: '3d', walkMode: 'free' })
   },
 
   exitInterior: (to) => {

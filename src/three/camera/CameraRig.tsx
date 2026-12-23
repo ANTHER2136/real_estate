@@ -151,7 +151,7 @@ export default function CameraRig() {
       t.call(() => {
         const s = useAppStore.getState()
         const first = layout.stations[0]
-        s.set({ stage: 'interior', walkMode: 'guided', stationId: first.id, roomId: first.roomId })
+        s.set({ stage: 'interior', interiorMode: '3d', walkMode: 'free', stationId: first.id, roomId: first.roomId })
       })
       fadeTo(t, 1, 0, reduced ? 0.01 : 0.38, 0.05)
       return
