@@ -239,27 +239,27 @@ export default function CinemaInterior({ onExitToExterior }: Props) {
           )}
 
           {/* ─── LEFT EDITORIAL HUD (Matched directly to Reel t=10.2s, 16.5s, 20.0s!) ─── */}
-          <div className="pointer-events-none absolute left-5 top-5 z-20 flex max-w-sm flex-col items-start md:left-8 md:top-7">
+          <div className="pointer-events-none absolute left-3 top-3 z-20 flex max-w-[56%] flex-col items-start md:left-8 md:top-7 md:max-w-sm">
             <button
               onClick={goBack}
-              className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3.5 py-1.5 text-[0.66rem] uppercase tracking-[0.2em] text-white/90 backdrop-blur-md transition-colors hover:border-[var(--color-bronze-soft)] hover:bg-black/70"
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-white/90 backdrop-blur-md transition-colors hover:border-[var(--color-bronze-soft)] hover:bg-black/70 md:gap-2 md:px-3.5 md:py-1.5 md:text-[0.66rem]"
             >
               <span>←</span>
               <span>{room.backLabel}</span>
             </button>
 
-            <div className="mt-5 text-[0.62rem] uppercase tracking-[0.26em] text-[var(--color-bronze-soft)]">
-              {ordinalFloor(floorNum)} · Apt {aptNum} · {type?.name ?? '1 BHK · Cream'}
+            <div className="mt-2.5 text-[0.58rem] uppercase tracking-[0.22em] text-[var(--color-bronze-soft)] md:mt-5 md:text-[0.62rem]">
+              {ordinalFloor(floorNum)} · Apt {aptNum}
             </div>
-            <h2 className="serif mt-1 text-4xl leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)] md:text-5xl">
+            <h2 className="serif mt-0.5 text-2xl leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)] sm:text-3xl md:mt-1 md:text-5xl">
               {room.title}
             </h2>
-            <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/75">
+            <p className="mt-2 hidden max-w-xs text-xs leading-relaxed text-white/75 md:block">
               {room.subtitle}
             </p>
 
-            {/* Minimal vertical room selector (click any room — Bedroom, Bathroom, Kitchen, Balcony, Plan) */}
-            <nav aria-label="Rooms" className="pointer-events-auto mt-6 flex flex-col items-start gap-1.5">
+            {/* Desktop vertical room selector */}
+            <nav aria-label="Rooms" className="pointer-events-auto mt-6 hidden flex-col items-start gap-1.5 md:flex">
               {CINEMA_ROOM_ORDER.map((item) => {
                 const active = item.id === roomId
                 return (
@@ -283,25 +283,73 @@ export default function CinemaInterior({ onExitToExterior }: Props) {
           </div>
 
           {/* ─── TOP-RIGHT ACTIONS ─── */}
-          <div className="absolute right-5 top-5 z-20 flex flex-wrap items-center justify-end gap-2 md:right-7 md:top-7">
+          <div className="absolute right-3 top-3 z-20 flex flex-wrap items-center justify-end gap-1.5 md:right-7 md:top-7 md:gap-2">
             <button
-              className="btn !bg-black/45 !px-3 !py-1.5 !text-[0.66rem] backdrop-blur-md"
+              className="btn !bg-black/55 !px-2.5 !py-1.5 !text-[0.62rem] backdrop-blur-md md:!px-3 md:!text-[0.66rem]"
               onClick={switchTo3DWalk}
               title="Open interactive real-time 3D WASD walkthrough of this apartment"
             >
-              3D Free Walk
+              3D Walk
             </button>
             <button
-              className="btn btn-primary !px-3.5 !py-1.5 !text-[0.66rem]"
+              className="btn btn-primary !px-2.5 !py-1.5 !text-[0.62rem] md:!px-3.5 md:!text-[0.66rem]"
               onClick={() => st().openPanel('enquiry', { apartmentId: apt?.id, floor: apt?.floor, intent: 'enquiry' })}
             >
               Enquire
             </button>
           </div>
 
-          {/* ─── BOTTOM-LEFT ANGLE / FINISH SWITCHER (e.g. Terrazzo vs White Gloss Tile, Wide vs Reverse) ─── */}
+          {/* ─── MOBILE BOTTOM ROOM STRIP + VARIANT/EXIT BAR (zero overlap!) ─── */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1.5 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] md:hidden">
+            <div className="no-scrollbar pointer-events-auto flex items-center gap-1 overflow-x-auto">
+              {CINEMA_ROOM_ORDER.map((item) => {
+                const active = item.id === roomId
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => navigateTo(item.id)}
+                    className={`shrink-0 border px-2.5 py-1 text-[0.64rem] uppercase tracking-wider backdrop-blur-md ${
+                      active
+                        ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]'
+                        : 'border-white/20 bg-black/55 text-white/85'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="pointer-events-auto flex items-center justify-between gap-1.5">
+              <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
+                {room.variants.length > 1 && room.variants.map((v, idx) => {
+                  const active = (variantIdx[roomId] ?? 0) === idx
+                  return (
+                    <button
+                      key={v.id}
+                      onClick={() => setVariantIdx((prev) => ({ ...prev, [roomId]: idx }))}
+                      className={`shrink-0 border px-2.5 py-1 text-[0.62rem] uppercase tracking-wider backdrop-blur-md ${
+                        active
+                          ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]'
+                          : 'border-white/20 bg-black/55 text-white/80'
+                      }`}
+                    >
+                      {v.label}
+                    </button>
+                  )
+                })}
+              </div>
+              <button
+                onClick={onExitToExterior}
+                className="shrink-0 border border-white/25 bg-black/60 px-3 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-white/90 backdrop-blur-md"
+              >
+                Exit
+              </button>
+            </div>
+          </div>
+
+          {/* ─── DESKTOP BOTTOM-LEFT ANGLE / FINISH SWITCHER ─── */}
           {room.variants.length > 1 && (
-            <div className="absolute bottom-5 left-5 z-20 flex flex-wrap items-center gap-1.5 md:bottom-7 md:left-8">
+            <div className="absolute bottom-7 left-8 z-20 hidden flex-wrap items-center gap-1.5 md:flex">
               {room.variants.map((v, idx) => {
                 const active = (variantIdx[roomId] ?? 0) === idx
                 return (
@@ -321,8 +369,8 @@ export default function CinemaInterior({ onExitToExterior }: Props) {
             </div>
           )}
 
-          {/* ─── BOTTOM-RIGHT FULLSCREEN & EXIT (Matched to Reel bottom-right!) ─── */}
-          <div className="absolute bottom-5 right-5 z-20 flex items-center gap-2 md:bottom-7 md:right-7">
+          {/* ─── DESKTOP BOTTOM-RIGHT FULLSCREEN & EXIT ─── */}
+          <div className="absolute bottom-7 right-7 z-20 hidden items-center gap-2 md:flex">
             <button
               onClick={toggleFullscreen}
               className="border border-white/20 bg-black/45 px-2.5 py-1.5 text-xs text-white/85 backdrop-blur-md transition-colors hover:border-white/55"

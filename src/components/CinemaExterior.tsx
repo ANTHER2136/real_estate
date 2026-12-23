@@ -25,6 +25,7 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
   const [flyOrigin, setFlyOrigin] = useState<[number, number] | null>(null)
   const [flyVideo, setFlyVideo] = useState<string | null>(null)
   const [mouse, setMouse] = useState({ x: 0, y: 0 })
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const polygons = useMemo(
     () => buildExteriorFloorPolygons(project.building.residentialFloors),
@@ -303,22 +304,23 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
       {/* ─── EXTERIOR FLOOR EXPLORER HUD (Matched to Reel t=3.2s – 4.5s) ─── */}
       {!heroMode && (
         <>
-          {/* Top-left editorial title & top-right navigation */}
-          <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-4 p-5 md:p-8">
+          {/* Top-left editorial title & responsive top-right navigation */}
+          <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-8">
             <div className="pointer-events-auto">
-              <div className="eyebrow">{project.project.address.locality}, {project.project.address.city}</div>
+              <div className="eyebrow hidden sm:block">{project.project.address.locality}, {project.project.address.city}</div>
               <button
-                className="serif mt-0.5 text-left text-4xl leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)] md:text-5xl"
+                className="serif mt-0.5 text-left text-2xl leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)] sm:text-4xl md:text-5xl"
                 onClick={() => st().set({ stage: 'hero', selectedFloor: null, selectedApartmentId: null })}
               >
                 {project.project.name}
               </button>
-              <p className="mt-1.5 text-xs text-white/65">
+              <p className="mt-1 hidden text-xs text-white/65 sm:block">
                 {project.building.residentialFloors} residential storeys · Hover a floor to inspect
               </p>
             </div>
 
-            <nav className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 text-xs">
+            {/* Desktop navigation */}
+            <nav className="pointer-events-auto hidden flex-wrap items-center justify-end gap-1.5 text-xs md:flex">
               <button className="btn !bg-black/45 !px-3 !py-2 backdrop-blur-md" onClick={() => st().openPanel('gallery')}>Gallery</button>
               <button className="btn !bg-black/45 !px-3 !py-2 backdrop-blur-md" onClick={() => st().openPanel('specs')}>Specs</button>
               <button className="btn !bg-black/45 !px-3 !py-2 backdrop-blur-md" onClick={() => st().openPanel('amenities')}>Amenities</button>
@@ -327,7 +329,53 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
               <button className="btn !bg-black/45 !px-3 !py-2 backdrop-blur-md" onClick={() => st().set({ viewMode: '3d' })}>3D Model</button>
               <button className="btn btn-primary !px-3 !py-2" onClick={() => st().openPanel('enquiry', { intent: 'enquiry' })}>Enquire</button>
             </nav>
+
+            {/* Mobile compact actions + collapsible menu */}
+            <div className="pointer-events-auto flex items-center gap-1.5 md:hidden">
+              <button className="btn !bg-black/60 !px-2.5 !py-1.5 !text-[0.65rem] backdrop-blur-md" onClick={() => st().set({ viewMode: '3d' })}>3D</button>
+              <button className="btn btn-primary !px-2.5 !py-1.5 !text-[0.65rem]" onClick={() => st().openPanel('enquiry', { intent: 'enquiry' })}>Enquire</button>
+              <button className="btn !bg-black/60 !px-2.5 !py-1.5 !text-[0.68rem] backdrop-blur-md" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu">
+                {menuOpen ? '✕' : '☰'}
+              </button>
+            </div>
           </div>
+
+          {menuOpen && (
+            <div className="fixed inset-0 z-30 bg-black/35 md:hidden" onClick={() => setMenuOpen(false)}>
+              <nav onClick={(e) => e.stopPropagation()} className="panel absolute right-3 top-14 grid w-48 gap-1.5 p-3 text-xs">
+                <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('gallery') }}>Gallery</button>
+                <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('specs') }}>Specifications</button>
+                <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('amenities') }}>Amenities</button>
+                <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('location') }}>Location</button>
+                <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); openBrochure(project, unit) }}>Brochure</button>
+              </nav>
+            </div>
+          )}
+
+          {/* Mobile horizontal floor selector strip (when drawer is closed) */}
+          {!activeFloor && (
+            <div
+              role="listbox"
+              aria-label="Select a floor"
+              className="no-scrollbar absolute bottom-10 left-0 right-0 z-20 flex items-center gap-1 overflow-x-auto px-3 pb-[env(safe-area-inset-bottom)] md:hidden"
+            >
+              {[...project.floors].reverse().map((f) => (
+                <button
+                  key={f.index}
+                  role="option"
+                  aria-selected={selectedFloor === f.index}
+                  onClick={() => handleFloorClick(f.index)}
+                  className={`shrink-0 border px-2.5 py-1.5 text-xs tabular-nums backdrop-blur-md ${
+                    selectedFloor === f.index
+                      ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]'
+                      : 'border-white/15 bg-black/60 text-white/85'
+                  }`}
+                >
+                  {f.kind === 'ground' ? 'Podium' : f.kind === 'terrace' ? 'Terrace' : String(f.index).padStart(2, '0')}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Left compact vertical floor quick-rail (easy touch & desktop access for all 16 floors) */}
           <div

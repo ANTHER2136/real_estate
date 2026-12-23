@@ -52,7 +52,7 @@ export default function EnquiryPanel() {
       </label>
       <label className="text-xs uppercase tracking-widest text-white/55">Email {intent !== 'brochure' && <span className="normal-case tracking-normal text-white/35">(optional)</span>}<input className={`${field} mt-1`} type="email" autoComplete="email" {...register('email')} /><Err n="email" /></label>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="text-xs uppercase tracking-widest text-white/55">Preferred apartment
           <select className={`${field} mt-1`} {...register('apartmentId')}>
             <option value="">No preference</option>
@@ -68,7 +68,7 @@ export default function EnquiryPanel() {
       </div>
 
       {intent === 'visit' && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="text-xs uppercase tracking-widest text-white/55">Date<input type="date" min={new Date().toISOString().slice(0, 10)} className={`${field} mt-1`} {...register('visitDate')} /><Err n="visitDate" /></label>
           <label className="text-xs uppercase tracking-widest text-white/55">Time
             <select className={`${field} mt-1`} {...register('visitSlot')}><option>Morning</option><option>Afternoon</option><option>Evening</option></select>

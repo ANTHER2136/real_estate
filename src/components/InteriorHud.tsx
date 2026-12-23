@@ -47,47 +47,70 @@ export default function InteriorHud() {
   return (
     <>
       {mode === 'scroll' && (
-        <div ref={scroller} className="scroll-thin absolute inset-0 z-10 overflow-y-scroll" aria-label="Scroll to walk through the apartment">
+        <div ref={scroller} className="scroll-thin absolute inset-0 z-10 touch-pan-y overflow-y-scroll" aria-label="Scroll to walk through the apartment">
           <div style={{ height: `${layout.stations.length * 90}vh` }} />
         </div>
       )}
 
-      <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-3 p-4 md:p-6">
-        <div className="panel pointer-events-auto px-4 py-3">
-          <div className="eyebrow">Apartment {apt.number} · {type.name}</div>
-          <div className="serif text-2xl">{room?.name ?? 'Entrance'}</div>
-          {station && <p className="mt-1 max-w-xs text-xs text-white/65">{station.caption}</p>}
+      {/* ─── TOP HUD (compact & non-overlapping on mobile, full cards on desktop) ─── */}
+      <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-6">
+        <div className="panel pointer-events-auto max-w-[48%] px-3 py-2 sm:max-w-xs md:max-w-none md:px-4 md:py-3">
+          <div className="eyebrow truncate !text-[0.58rem] md:!text-[0.68rem]">Apt {apt.number} · {type.name}</div>
+          <div className="serif truncate text-lg leading-tight md:text-2xl">{room?.name ?? 'Entrance'}</div>
+          {station && <p className="mt-1 hidden max-w-xs text-xs text-white/65 md:block">{station.caption}</p>}
         </div>
-        <div className="pointer-events-auto flex flex-wrap justify-end gap-2 text-xs">
+
+        <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5 text-[0.65rem] md:gap-2 md:text-xs">
           <button
-            className="btn !bg-[#14110e]/80 !px-3 !py-2 backdrop-blur-md"
+            className="btn !bg-[#14110e]/85 !px-2.5 !py-1.5 backdrop-blur-md md:!px-3 md:!py-2"
             onClick={() => st().set({ interiorMode: interiorMode === 'pano' ? '3d' : 'pano' })}
           >
-            {interiorMode === 'pano' ? '3D Free Walk (WASD)' : '360° Photorealistic'}
+            <span className="md:hidden">{interiorMode === 'pano' ? '3D Walk' : '360° Photo'}</span>
+            <span className="hidden md:inline">{interiorMode === 'pano' ? '3D Free Walk (WASD)' : '360° Photorealistic'}</span>
           </button>
-          <button className="btn !bg-[#14110e]/80 !px-3 !py-2 backdrop-blur-md" onClick={() => st().exitInterior('floor')}>← Back to floor</button>
-          <button className="btn !bg-[#14110e]/80 !px-3 !py-2 backdrop-blur-md" onClick={() => st().exitInterior('building')}>Building</button>
-          <button className="btn btn-primary !px-3 !py-2" onClick={() => st().openPanel('enquiry', { apartmentId: apt.id, floor: apt.floor, intent: 'enquiry' })}>Enquire</button>
+          <button
+            className="btn !bg-[#14110e]/85 !px-2.5 !py-1.5 backdrop-blur-md md:!px-3 md:!py-2"
+            onClick={() => st().exitInterior('floor')}
+          >
+            <span className="md:hidden">← Floor</span>
+            <span className="hidden md:inline">← Back to floor</span>
+          </button>
+          <button
+            className="btn hidden !bg-[#14110e]/85 !px-3 !py-2 backdrop-blur-md sm:inline-flex"
+            onClick={() => st().exitInterior('building')}
+          >
+            Building
+          </button>
+          <button
+            className="btn btn-primary !px-2.5 !py-1.5 md:!px-3 md:!py-2"
+            onClick={() => st().openPanel('enquiry', { apartmentId: apt.id, floor: apt.floor, intent: 'enquiry' })}
+          >
+            Enquire
+          </button>
         </div>
       </div>
 
+      {/* ─── HELP PILL (auto-hides, never collides with top HUD) ─── */}
       {help && mode !== 'scroll' && (
-        <div className="pointer-events-none absolute left-1/2 top-28 z-20 -translate-x-1/2 bg-black/55 px-4 py-2 text-xs tracking-wide text-white/85">
+        <div className="pointer-events-none absolute left-1/2 top-20 z-20 max-w-[90vw] -translate-x-1/2 bg-black/65 px-3 py-1.5 text-center text-[0.68rem] tracking-wide text-white/85 backdrop-blur-sm md:top-28 md:px-4 md:py-2 md:text-xs">
           {interiorMode === 'pano'
-            ? 'Drag 360° to look around · Scroll to zoom · Click room hotspots to walk inside'
-            : coarse ? 'Drag to look · use the stick to walk' : 'Drag to look · W A S D or arrow keys to walk · Shift to hurry'}
+            ? 'Drag 360° to look around · Pinch/scroll to zoom · Tap room hotspots'
+            : coarse ? 'Drag to look · Use the stick to walk' : 'Drag to look · W A S D or arrow keys to walk · Shift to hurry'}
         </div>
       )}
 
-      <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col items-center gap-3 p-4 md:p-6">
+      {/* ─── BOTTOM CONTROLS (single-row scrollable strips on mobile so Joystick & viewport stay 100% clear!) ─── */}
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 flex flex-col items-center gap-2 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:gap-3 md:bg-none md:p-6">
         {mode === 'guided' && (
-          <div className="panel pointer-events-auto flex items-center gap-1 px-2 py-1.5 text-xs">
-            <button className="btn !border-0 !px-3 !py-2" aria-label="Previous room" onClick={() => st().stepStation(-1)}>‹</button>
-            <button className="btn !border-0 !px-3 !py-2" onClick={() => st().set({ guidedPlaying: !playing })}>{playing ? 'Pause tour' : 'Play tour'}</button>
-            <button className="btn !border-0 !px-3 !py-2" aria-label="Next room" onClick={() => st().stepStation(1)}>›</button>
+          <div className="panel pointer-events-auto flex items-center gap-1 px-2 py-1 text-xs md:py-1.5">
+            <button className="btn !border-0 !px-2.5 !py-1.5 md:!px-3 md:!py-2" aria-label="Previous room" onClick={() => st().stepStation(-1)}>‹</button>
+            <button className="btn !border-0 !px-2.5 !py-1.5 md:!px-3 md:!py-2" onClick={() => st().set({ guidedPlaying: !playing })}>{playing ? 'Pause tour' : 'Play tour'}</button>
+            <button className="btn !border-0 !px-2.5 !py-1.5 md:!px-3 md:!py-2" aria-label="Next room" onClick={() => st().stepStation(1)}>›</button>
           </div>
         )}
-        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 text-xs">
+
+        {/* Room station bar: single-row horizontal scroll on mobile, wrapped centered on desktop */}
+        <div className="no-scrollbar pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto text-[0.7rem] md:flex-wrap md:justify-center md:text-xs">
           {layout.stations.map((s) => (
             <button
               key={s.id}
@@ -95,31 +118,60 @@ export default function InteriorHud() {
                 if (mode === 'scroll') st().set({ walkMode: 'guided' })
                 st().goStation(s.id)
               }}
-              className={`border px-2.5 py-1.5 ${s.id === stationId ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] text-[#1b1510]' : 'border-white/15 bg-black/45'}`}
+              className={`shrink-0 border px-2.5 py-1.5 backdrop-blur-md ${s.id === stationId ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]' : 'border-white/15 bg-black/55'}`}
             >
               {s.label}
             </button>
           ))}
         </div>
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 text-xs">
+
+        {/* Walk mode + Reference + Bathroom finish bar */}
+        <div className="no-scrollbar pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto text-[0.68rem] md:flex-wrap md:justify-center md:text-xs">
           {(['guided', 'free', 'scroll'] as const).map((m) => (
-            <button key={m} onClick={() => st().setWalkMode(m)} className={`border px-3 py-1.5 capitalize ${mode === m ? 'border-white/60 bg-white/15' : 'border-white/15 bg-black/45'}`}>{m === 'scroll' ? 'Scroll tour' : m === 'free' ? 'Free explore' : 'Guided'}</button>
+            <button key={m} onClick={() => st().setWalkMode(m)} className={`shrink-0 border px-2.5 py-1.5 capitalize backdrop-blur-md md:px-3 ${mode === m ? 'border-white/60 bg-white/15 font-medium' : 'border-white/15 bg-black/55'}`}>
+              {m === 'scroll' ? 'Scroll tour' : m === 'free' ? 'Free explore' : 'Guided'}
+            </button>
           ))}
-          {refAsset && <button className="border border-white/15 bg-black/45 px-3 py-1.5" onClick={() => st().set({ showReference: !showRef })}>{showRef ? 'Hide reference' : 'Compare with reference'}</button>}
-          {room?.kind === 'bathroom' && assetById('bath-2') && (
-            <button className="border border-white/15 bg-black/45 px-3 py-1.5" onClick={() => st().set({ bathFinish: bath === 'terrazzo' ? 'white' : 'terrazzo' })}>Finish: {bath === 'terrazzo' ? 'Terrazzo' : 'White tile'}</button>
+          {refAsset && (
+            <button className="shrink-0 border border-white/15 bg-black/55 px-2.5 py-1.5 backdrop-blur-md md:px-3" onClick={() => st().set({ showReference: !showRef })}>
+              {showRef ? 'Hide ref' : 'Compare ref'}
+            </button>
           )}
+          {room?.kind === 'bathroom' && assetById('bath-2') && (
+            <button className="shrink-0 border border-white/15 bg-black/55 px-2.5 py-1.5 backdrop-blur-md md:px-3" onClick={() => st().set({ bathFinish: bath === 'terrazzo' ? 'white' : 'terrazzo' })}>
+              Finish: {bath === 'terrazzo' ? 'Terrazzo' : 'White'}
+            </button>
+          )}
+          <button
+            className="shrink-0 border border-white/15 bg-black/55 px-2.5 py-1.5 backdrop-blur-md sm:hidden"
+            onClick={() => st().exitInterior('building')}
+          >
+            Building
+          </button>
         </div>
       </div>
 
+      {/* ─── REFERENCE COMPARE OVERLAY (clears bottom bar & joystick on mobile!) ─── */}
       {showRef && refAsset && (
-        <figure className="panel absolute bottom-40 right-4 z-20 w-72 p-2 md:right-6 md:w-96">
-          <img src={refAsset.optimised} alt={`Reference render of the ${room?.name}`} className="w-full" />
-          <figcaption className="px-1 pt-1.5 text-[0.68rem] text-white/55">Supplied reference render · {room?.name}. The 3D room is rebuilt from this image, not pasted from it.</figcaption>
+        <figure className="panel absolute right-3 top-20 z-20 w-52 p-2 md:bottom-40 md:right-6 md:top-auto md:w-96">
+          <div className="relative">
+            <img src={refAsset.optimised} alt={`Reference render of the ${room?.name}`} className="w-full" />
+            <button
+              className="absolute right-1.5 top-1.5 bg-black/75 px-1.5 py-0.5 text-[0.65rem] text-white"
+              onClick={() => st().set({ showReference: false })}
+              aria-label="Close reference preview"
+            >
+              ✕
+            </button>
+          </div>
+          <figcaption className="px-1 pt-1.5 text-[0.64rem] text-white/60 md:text-[0.68rem]">
+            Supplied reference render · {room?.name}.
+          </figcaption>
         </figure>
       )}
 
-      {coarse && mode !== 'scroll' && <Joystick />}
+      {/* Touch movement joystick: ONLY in 3D geometry walk mode on touch screens, positioned safely above the compact bottom dock */}
+      {coarse && mode !== 'scroll' && interiorMode === '3d' && <Joystick />}
     </>
   )
 }
@@ -138,9 +190,16 @@ function Joystick() {
   }
   const end = () => { setKnob({ x: 0, y: 0 }); useAppStore.getState().set({ joystick: { x: 0, y: 0 } }) }
   return (
-    <div ref={base} className="absolute bottom-28 left-5 z-30 h-28 w-28 touch-none rounded-full border border-white/25 bg-black/35"
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); upd(e) }} onPointerMove={(e) => e.buttons && upd(e)} onPointerUp={end} onPointerCancel={end} aria-label="Movement stick">
-      <div className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/45" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }} />
+    <div
+      ref={base}
+      className="absolute bottom-32 left-4 z-30 h-24 w-24 touch-none rounded-full border border-white/30 bg-black/45 backdrop-blur-sm"
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); upd(e) }}
+      onPointerMove={(e) => e.buttons && upd(e)}
+      onPointerUp={end}
+      onPointerCancel={end}
+      aria-label="Movement stick"
+    >
+      <div className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55" style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }} />
     </div>
   )
 }
