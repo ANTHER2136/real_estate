@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #1d1a17;
+  --color-ink-2: #2a2622;
+  --color-paper: #f4efe8;
+  --color-stone: #cfc6b8;
+  --color-bronze: #b08a57;
+  --color-bronze-soft: #d9c19a;
+  --color-ok: #7fb88a;
+  --color-warn: #e0b04a;
+  --color-bad: #d9824a;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #14110e;
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-bronze-soft); outline-offset: 2px; }
+
+/* ——— panels: solid warm charcoal, hairline border, restrained blur */
+.panel {
+  background: rgba(24, 20, 17, 0.88);
+  border: 1px solid rgba(217, 193, 154, 0.16);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+.eyebrow { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--color-bronze-soft); }
+.serif { font-family: var(--font-serif); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.72rem 1.35rem; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+  border: 1px solid rgba(217, 193, 154, 0.45); transition: background 0.25s, color 0.25s, border-color 0.25s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: rgba(217, 193, 154, 0.12); border-color: var(--color-bronze-soft); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: var(--color-bronze); border-color: var(--color-bronze); color: #1b1510; font-weight: 600; }
+.btn-primary:hover:not(:disabled) { background: var(--color-bronze-soft); border-color: var(--color-bronze-soft); }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.28rem 0.6rem; font-size: 0.68rem; letter-spacing: 0.08em;
+  border: 1px solid rgba(217, 193, 154, 0.25); border-radius: 999px; text-transform: uppercase;
+}
+.badge-sample { background: rgba(224, 176, 74, 0.14); border: 1px solid rgba(224, 176, 74, 0.5); color: #f0cf85; }
+.badge-prov { background: rgba(127, 184, 138, 0.12); border: 1px solid rgba(127, 184, 138, 0.5); color: #b4dcbc; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(217, 193, 154, 0.35) transparent; }
+
+/* ——— in-scene DOM labels */
+.hotspot { display: flex; align-items: center; gap: 0.45rem; transform: translate(-6px, 0); background: none; border: 0; padding: 0; }
+.hotspot-dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(244, 239, 232, 0.92); box-shadow: 0 0 0 6px rgba(244, 239, 232, 0.22); position: relative; }
+.hotspot-dot::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--color-bronze); }
+.hotspot-label { background: rgba(20, 17, 14, 0.82); color: var(--color-paper); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.3rem 0.55rem; opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.hotspot:hover .hotspot-label, .hotspot:focus-visible .hotspot-label { opacity: 1; }
+.plan-tag { display: flex; align-items: center; gap: 0.45rem; background: rgba(20, 17, 14, 0.82); border: 1px solid rgba(217, 193, 154, 0.3); padding: 0.28rem 0.55rem; font-size: 0.68rem; white-space: nowrap; color: var(--color-paper); }
+.plan-tag i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.plan-tag b { font-weight: 600; letter-spacing: 0.06em; }
+.plan-tag span { opacity: 0.75; }
+.plan-tag.is-selected { border-color: var(--color-bronze); background: rgba(176, 138, 87, 0.92); color: #1b1510; }
+.plan-tag--core { opacity: 0.7; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }

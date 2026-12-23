@@ -1,0 +1,154 @@
+import { create } from 'zustand'
+import type { AreaUnit, PropertyConfig } from '@/types/property'
+import { defaultProject } from '@/data/projects'
+import { getInterior } from '@/data/interiors'
+
+export type Stage = 'hero' | 'building' | 'floor' | 'entering' | 'interior' | 'exiting'
+export type Panel = 'none' | 'specs' | 'amenities' | 'location' | 'enquiry'
+export type WalkMode = 'guided' | 'free' | 'scroll'
+export type TimeOfDay = 'dusk' | 'day'
+export type CamMode = 'orbit' | 'flying' | 'walk'
+
+interface CameraSnapshot { mode: CamMode; position: [number, number, number]; target: [number, number, number] }
+export interface EnquiryPrefill { apartmentId?: string; floor?: number; intent?: 'enquiry' | 'visit' | 'callback' | 'brochure' }
+
+interface AppState {
+  project: PropertyConfig
+  stage: Stage
+  selectedFloor: number | null
+  hoveredFloor: number | null
+  selectedApartmentId: string | null
+  hoveredApartmentId: string | null
+  explode: boolean
+  timeOfDay: TimeOfDay
+  areaUnit: AreaUnit
+  panel: Panel
+  enquiryPrefill: EnquiryPrefill
+
+  loading: { active: boolean; progress: number; label: string }
+  webgl: boolean
+  reducedMotion: boolean
+
+  walkMode: WalkMode
+  stationId: string | null
+  roomId: string | null
+  guidedPlaying: boolean
+  showReference: boolean
+  camera: CameraSnapshot
+  /** Incremented to cancel in-flight camera tweens. */
+  cameraToken: number
+  fade: number // 0..1 full-screen fade (apartment entry/exit)
+  joystick: { x: number; y: number }
+  bathFinish: 'terrazzo' | 'white'
+
+  set: (p: Partial<AppState>) => void
+  exploreBuilding: () => void
+  selectFloor: (i: number | null) => void
+  selectApartment: (id: string | null) => void
+  enterApartment: () => void
+  exitInterior: (to: 'floor' | 'building') => void
+  backToBuilding: () => void
+  openPanel: (p: Panel, prefill?: EnquiryPrefill) => void
+  closePanel: () => void
+  setWalkMode: (m: WalkMode) => void
+  goStation: (id: string) => void
+  stepStation: (d: 1 | -1) => void
+  bumpCamera: () => number
+}
+
+/** Where an in-progress "exit apartment" transition should land. */
+export const exitTarget: { to: 'floor' | 'building' } = { to: 'floor' }
+
+export const useAppStore = create<AppState>((set, get) => ({
+  project: defaultProject,
+  stage: 'hero',
+  selectedFloor: null,
+  hoveredFloor: null,
+  selectedApartmentId: null,
+  hoveredApartmentId: null,
+  explode: false,
+  timeOfDay: 'dusk',
+  areaUnit: 'sqft',
+  panel: 'none',
+  enquiryPrefill: {},
+  loading: { active: true, progress: 0, label: 'Preparing the building' },
+  webgl: true,
+  reducedMotion: typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  walkMode: 'guided',
+  stationId: null,
+  roomId: null,
+  guidedPlaying: false,
+  showReference: false,
+  camera: { mode: 'orbit', position: [0, 0, 0], target: [0, 0, 0] },
+  cameraToken: 0,
+  fade: 0,
+  joystick: { x: 0, y: 0 },
+  bathFinish: 'terrazzo',
+
+  set: (p) => set(p),
+  bumpCamera: () => {
+    const t = get().cameraToken + 1
+    set({ cameraToken: t })
+    return t
+  },
+
+  exploreBuilding: () => set({ stage: 'building', selectedFloor: null, selectedApartmentId: null }),
+
+  selectFloor: (i) => {
+    const { project, stage } = get()
+    if (i == null) {
+      set({ selectedFloor: null, selectedApartmentId: null, stage: stage === 'floor' ? 'building' : stage })
+      return
+    }
+    if (!project.floors[i]) return
+    set({ selectedFloor: i, selectedApartmentId: null, stage: 'floor', panel: 'none' })
+  },
+
+  selectApartment: (id) => set({ selectedApartmentId: id }),
+
+  enterApartment: () => {
+    const { selectedApartmentId, project } = get()
+    const apt = project.apartments.find((a) => a.id === selectedApartmentId)
+    if (!apt || apt.status === 'sold') return
+    set({ stage: 'entering', panel: 'none', walkMode: 'guided' })
+  },
+
+  exitInterior: (to) => {
+    exitTarget.to = to
+    set({ stage: 'exiting', stationId: null, roomId: null, guidedPlaying: false })
+  },
+
+  backToBuilding: () => set({ stage: 'building', selectedFloor: null, selectedApartmentId: null, panel: 'none' }),
+
+  openPanel: (p, prefill) => set({ panel: p, enquiryPrefill: prefill ?? get().enquiryPrefill }),
+  closePanel: () => set({ panel: 'none' }),
+
+  setWalkMode: (m) => set({ walkMode: m, guidedPlaying: false }),
+
+  goStation: (id) => {
+    const { selectedApartmentId, project } = get()
+    const apt = project.apartments.find((a) => a.id === selectedApartmentId)
+    const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
+    if (!type) return
+    const st = getInterior(type.interiorId).stations.find((s) => s.id === id)
+    if (st) set({ stationId: id, roomId: st.roomId })
+  },
+
+  stepStation: (d) => {
+    const { selectedApartmentId, project, stationId } = get()
+    const apt = project.apartments.find((a) => a.id === selectedApartmentId)
+    const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
+    if (!type) return
+    const stations = getInterior(type.interiorId).stations
+    const idx = stations.findIndex((s) => s.id === stationId)
+    const next = stations[(idx + d + stations.length) % stations.length]
+    set({ stationId: next.id, roomId: next.roomId })
+  },
+}))
+
+// -------- selectors / helpers
+export const selectApartmentObj = (s: AppState) => s.project.apartments.find((a) => a.id === s.selectedApartmentId) ?? null
+export const selectTypeObj = (s: AppState) => {
+  const a = selectApartmentObj(s)
+  return a ? s.project.apartmentTypes.find((t) => t.id === a.typeId) ?? null : null
+}

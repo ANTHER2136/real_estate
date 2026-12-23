@@ -1,0 +1,210 @@
+[
+  {
+    "original": "3D_isometric_apartment_floor_plan_c7513910.png",
+    "id": "3d-isometric-apartment-floor-plan-c7513910",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 6783431,
+    "dominantRgb": [
+      232,
+      216,
+      216
+    ],
+    "optimised": "/assets/reference/3d-isometric-apartment-floor-plan-c7513910.webp",
+    "thumb": "/assets/reference/3d-isometric-apartment-floor-plan-c7513910.thumb.webp"
+  },
+  {
+    "original": "3D_isometric_modern_apartment_fl…_908a6ace.png",
+    "id": "3d-isometric-modern-apartment-fl-908a6ace",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 5966524,
+    "dominantRgb": [
+      232,
+      232,
+      232
+    ],
+    "optimised": "/assets/reference/3d-isometric-modern-apartment-fl-908a6ace.webp",
+    "thumb": "/assets/reference/3d-isometric-modern-apartment-fl-908a6ace.thumb.webp"
+  },
+  {
+    "original": "Balcony_seating_with_plants_2873efd4.png",
+    "id": "balcony-seating-with-plants-2873efd4",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 8355017,
+    "dominantRgb": [
+      136,
+      120,
+      104
+    ],
+    "optimised": "/assets/reference/balcony-seating-with-plants-2873efd4.webp",
+    "thumb": "/assets/reference/balcony-seating-with-plants-2873efd4.thumb.webp"
+  },
+  {
+    "original": "Modern_apartment_balcony_with_pl…_5d1e7047.png",
+    "id": "modern-apartment-balcony-with-pl-5d1e7047",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 8851545,
+    "dominantRgb": [
+      248,
+      248,
+      248
+    ],
+    "optimised": "/assets/reference/modern-apartment-balcony-with-pl-5d1e7047.webp",
+    "thumb": "/assets/reference/modern-apartment-balcony-with-pl-5d1e7047.thumb.webp"
+  },
+  {
+    "original": "Modern_apartment_bathroom_design_c8fdc23e.png",
+    "id": "modern-apartment-bathroom-design-c8fdc23e",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 6946657,
+    "dominantRgb": [
+      184,
+      168,
+      152
+    ],
+    "optimised": "/assets/reference/modern-apartment-bathroom-design-c8fdc23e.webp",
+    "thumb": "/assets/reference/modern-apartment-bathroom-design-c8fdc23e.thumb.webp"
+  },
+  {
+    "original": "Modern_apartment_bathroom_design_dd52fa0d.png",
+    "id": "modern-apartment-bathroom-design-dd52fa0d",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 7516853,
+    "dominantRgb": [
+      184,
+      168,
+      152
+    ],
+    "optimised": "/assets/reference/modern-apartment-bathroom-design-dd52fa0d.webp",
+    "thumb": "/assets/reference/modern-apartment-bathroom-design-dd52fa0d.thumb.webp"
+  },
+  {
+    "original": "Modern_apartment_kitchen_interior_93c39fc0.png",
+    "id": "modern-apartment-kitchen-interior-93c39fc0",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 7489721,
+    "dominantRgb": [
+      232,
+      232,
+      232
+    ],
+    "optimised": "/assets/reference/modern-apartment-kitchen-interior-93c39fc0.webp",
+    "thumb": "/assets/reference/modern-apartment-kitchen-interior-93c39fc0.thumb.webp"
+  },
+  {
+    "original": "Modern_bedroom_interior_design_183287b5.png",
+    "id": "modern-bedroom-interior-design-183287b5",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 8055247,
+    "dominantRgb": [
+      168,
+      152,
+      136
+    ],
+    "optimised": "/assets/reference/modern-bedroom-interior-design-183287b5.webp",
+    "thumb": "/assets/reference/modern-bedroom-interior-design-183287b5.thumb.webp"
+  },
+  {
+    "original": "Modern_bedroom_interior_design_e1a67320.png",
+    "id": "modern-bedroom-interior-design-e1a67320",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 7680687,
+    "dominantRgb": [
+      168,
+      152,
+      136
+    ],
+    "optimised": "/assets/reference/modern-bedroom-interior-design-e1a67320.webp",
+    "thumb": "/assets/reference/modern-bedroom-interior-design-e1a67320.thumb.webp"
+  },
+  {
+    "original": "Modern_kitchen_interior_design_7ee903d5.png",
+    "id": "modern-kitchen-interior-design-7ee903d5",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 7432371,
+    "dominantRgb": [
+      120,
+      88,
+      56
+    ],
+    "optimised": "/assets/reference/modern-kitchen-interior-design-7ee903d5.webp",
+    "thumb": "/assets/reference/modern-kitchen-interior-design-7ee903d5.thumb.webp"
+  },
+  {
+    "original": "Modern_living_room_interior_design_31496939.png",
+    "id": "modern-living-room-interior-design-31496939",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 8143263,
+    "dominantRgb": [
+      184,
+      168,
+      168
+    ],
+    "optimised": "/assets/reference/modern-living-room-interior-design-31496939.webp",
+    "thumb": "/assets/reference/modern-living-room-interior-design-31496939.thumb.webp"
+  },
+  {
+    "original": "Modern_living_room_interior_design_8bb3636a.png",
+    "id": "modern-living-room-interior-design-8bb3636a",
+    "sniffedFormat": "png",
+    "extension": ".png",
+    "width": 2720,
+    "height": 1530,
+    "bytes": 8108081,
+    "dominantRgb": [
+      168,
+      152,
+      136
+    ],
+    "optimised": "/assets/reference/modern-living-room-interior-design-8bb3636a.webp",
+    "thumb": "/assets/reference/modern-living-room-interior-design-8bb3636a.thumb.webp"
+  },
+  {
+    "original": "ddsr-heights.JPG",
+    "id": "ddsr-heights",
+    "sniffedFormat": "webp",
+    "extension": ".jpg",
+    "width": 1600,
+    "height": 1826,
+    "bytes": 425324,
+    "dominantRgb": [
+      40,
+      104,
+      152
+    ],
+    "optimised": "/assets/reference/ddsr-heights.webp",
+    "thumb": "/assets/reference/ddsr-heights.thumb.webp"
+  }
+]

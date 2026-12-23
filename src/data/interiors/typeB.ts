@@ -1,0 +1,136 @@
+import type { InteriorLayout } from '@/types/interior'
+
+/**
+ * TYPE B — 1 BHK "Cream". Reference-matched.
+ * Topology: plan-b (isometric). Furniture, materials, openings: living-1/2, kitchen-1/2, bedroom-1,
+ * bath-1, balcony-1/2. Dimensions are PROVISIONAL (chosen from furniture scale; not an approved drawing).
+ * Plan coords: x east, z south, metres, origin = NW corner of the shell.
+ */
+const H = 2.75
+
+export const typeB: InteriorLayout = {
+  id: 'type-b',
+  name: '1 BHK · Cream',
+  size: [10.8, 8.6],
+  wallHeight: H,
+  fidelity: 'reference-matched',
+  outlook: 'S',
+  note: 'Reconstructed from the supplied renders. Room sizes are provisional until approved drawings are supplied.',
+  rooms: [
+    { id: 'hall', name: 'Entry Foyer', kind: 'hall', rect: [3.6, 0, 5.6, 2.6], floor: 'oak', ceiling: true, blurb: 'Coat hooks, console and a clear sight-line into the living space.', referenceAssetIds: ['kitchen-2', 'plan-b'] },
+    { id: 'living', name: 'Living & Dining', kind: 'living', rect: [3.6, 2.6, 8.6, 7.0], floor: 'oak', ceiling: true, blurb: 'Cream corner sofa, oak TV wall, jute rug and a floor-to-ceiling slider onto the balcony.', referenceAssetIds: ['living-1', 'living-2'] },
+    { id: 'kitchen', name: 'Kitchen', kind: 'kitchen', rect: [5.6, 0, 8.6, 2.6], floor: 'oak', ceiling: true, blurb: 'U-shaped kitchen: graphite base units, oak uppers, stone worktop and a breakfast peninsula.', referenceAssetIds: ['kitchen-1', 'kitchen-2'] },
+    { id: 'bedroom', name: 'Master Bedroom', kind: 'bedroom', rect: [0, 1.6, 3.6, 6.2], floor: 'oak', ceiling: true, blurb: 'Upholstered bed under a large window, dressing desk and a sliding wardrobe.', referenceAssetIds: ['bedroom-1'] },
+    { id: 'bathroom', name: 'Bathroom', kind: 'bathroom', rect: [8.6, 0, 10.8, 3.7], floor: 'terrazzo', ceiling: true, blurb: 'Terrazzo walk-in shower, floating oak vanity, backlit mirror and wall-hung WC.', referenceAssetIds: ['bath-1'] },
+    { id: 'balcony', name: 'Balcony', kind: 'balcony', rect: [3.6, 7.0, 7.6, 8.6], floor: 'deck', ceiling: true, blurb: 'Hardwood deck, glass-and-steel railing, rattan seating and string lights.', referenceAssetIds: ['balcony-1', 'balcony-2'] },
+  ],
+  walls: [
+    // —— exterior
+    { id: 'bed-w', from: [0, 1.6], to: [0, 6.2], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'], openings: [{ kind: 'window', at: 1.5, width: 1.7, sill: 0.95, head: 2.2 }] },
+    { id: 'bed-n', from: [0, 1.6], to: [3.6, 1.6], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'] },
+    { id: 'hall-w', from: [3.6, 0], to: [3.6, 1.6], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'] },
+    { id: 'north-a', from: [3.6, 0], to: [8.6, 0], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'], openings: [{ kind: 'door-closed', at: 0.5, width: 1.0, head: 2.2 }] },
+    { id: 'north-b', from: [8.6, 0], to: [10.8, 0], thickness: 0.23, exterior: true, finish: ['stucco', 'tile-beige'] },
+    { id: 'bath-e', from: [10.8, 0], to: [10.8, 3.7], thickness: 0.23, exterior: true, finish: ['tile-beige', 'stucco'] },
+    { id: 'bath-s', from: [8.6, 3.7], to: [10.8, 3.7], thickness: 0.23, exterior: true, finish: ['tile-beige', 'stucco'] },
+    { id: 'liv-e', from: [8.6, 3.7], to: [8.6, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'] },
+    { id: 'liv-s', from: [3.6, 7.0], to: [8.6, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'sliding', at: 0.3, width: 3.4, sill: 0, head: 2.4 }] },
+    { id: 'liv-sw', from: [3.6, 6.2], to: [3.6, 7.0], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'] },
+    { id: 'bed-s', from: [0, 6.2], to: [3.6, 6.2], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'window', at: 1.0, width: 1.5, sill: 0.95, head: 2.2 }] },
+    // —— interior
+    { id: 'part-bed', from: [3.6, 1.6], to: [3.6, 6.2], thickness: 0.15, finish: ['paint', 'paint'], openings: [{ kind: 'door', at: 1.1, width: 0.85, head: 2.1, swing: -1 }] },
+    { id: 'pier', from: [5.6, 0], to: [5.6, 2.0], thickness: 0.15, finish: ['paint', 'paint'] },
+    { id: 'part-bath', from: [8.6, 0], to: [8.6, 3.7], thickness: 0.15, finish: ['paint', 'tile-beige'], openings: [{ kind: 'door', at: 2.75, width: 0.8, head: 2.1 }] },
+    // —— balcony rail (glass + charcoal frame)
+    { id: 'rail-s', from: [3.6, 8.6], to: [7.6, 8.6], thickness: 0.06, railing: true, height: 1.05 },
+    { id: 'rail-w', from: [3.6, 7.0], to: [3.6, 8.6], thickness: 0.06, railing: true, height: 1.05 },
+    { id: 'rail-e', from: [7.6, 7.0], to: [7.6, 8.6], thickness: 0.06, railing: true, height: 1.05 },
+  ],
+  furniture: [
+    // ——— Living
+    { id: 'rug-l', type: 'Rug', pos: [6.15, 4.95], props: { w: 2.0, d: 2.7, color: '#b9a583' } },
+    { id: 'sofa', type: 'Sofa', pos: [8.01, 5.4], rot: -Math.PI / 2, props: { length: 2.9, chaise: 'left', chaiseLen: 1.55, color: '#d9d0c1' }, blocks: [2.9, 0.95] },
+    { id: 'chaise-block', type: 'Nothing', pos: [7.25, 4.1], blocks: [1.5, 1.0] },
+    { id: 'coffee', type: 'CoffeeTable', pos: [6.0, 5.0], props: { r: 0.46 }, blocks: [0.9, 0.9] },
+    { id: 'tv', type: 'TVWall', pos: [3.88, 4.55], rot: Math.PI / 2, props: { w: 1.75 }, blocks: [1.75, 0.45] },
+    { id: 'fig', type: 'Plant', pos: [4.05, 6.3], props: { kind: 'fiddle', h: 1.75, pot: '#e2d9ca' }, blocks: [0.5, 0.5] },
+    { id: 'monstera', type: 'Plant', pos: [4.12, 3.2], props: { kind: 'monstera', h: 1.05, pot: '#d6cdbf', stand: true }, blocks: [0.45, 0.45] },
+    { id: 'floor-lamp', type: 'FloorLamp', pos: [8.2, 6.75] },
+    { id: 'frame-l', type: 'Frame', pos: [8.47, 3.95], rot: -Math.PI / 2, props: { w: 0.55, h: 0.75, y: 1.5, art: 'warm' } },
+    { id: 'pend-1', type: 'Pendant', pos: [6.95, 2.9], props: { drop: 0.85 } },
+    { id: 'pend-2', type: 'Pendant', pos: [7.75, 2.9], props: { drop: 0.85 } },
+    // ——— Hall
+    { id: 'hooks', type: 'CoatHooks', pos: [3.675, 1.05], rot: Math.PI / 2 },
+    { id: 'console', type: 'Console', pos: [5.46, 1.15], rot: -Math.PI / 2, props: { w: 0.9 }, blocks: [0.9, 0.3] },
+    { id: 'frame-h', type: 'Frame', pos: [5.525, 1.15], rot: -Math.PI / 2, props: { w: 0.4, h: 0.55, y: 1.45, art: 'sage' } },
+    // ——— Kitchen
+    { id: 'fridge', type: 'Fridge', pos: [6.05, 0.47], blocks: [0.7, 0.7] },
+    { id: 'k-back', type: 'KitchenRun', pos: [6.4, 0.115], props: { items: [['cab', 0.5], ['oven', 0.6], ['cab', 0.4], ['sink', 0.585]], uppers: [['cab', 0.5], ['hood', 0.6], ['cab', 0.4], ['cab', 0.585]] }, blocks: [2.085, 0.6] },
+    { id: 'k-ret', type: 'KitchenRun', pos: [8.485, 0.715], rot: -Math.PI / 2, props: { items: [['cab', 0.6], ['cab', 0.585]], uppers: [['cab', 0.6], ['cab', 0.585]], upperDepth: 0.33 }, blocks: [1.185, 0.6] },
+    { id: 'k-pen', type: 'Peninsula', pos: [6.4, 1.9], props: { len: 2.085 }, blocks: [2.085, 0.9] },
+    { id: 'stool-1', type: 'Stool', pos: [6.95, 3.0], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.4, 0.4] },
+    { id: 'stool-2', type: 'Stool', pos: [7.7, 3.0], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.4, 0.4] },
+    { id: 'k-decor', type: 'KitchenDecor', pos: [6.4, 0.115], props: { pen: [1.5, 2.23] } },
+    // ——— Bedroom
+    { id: 'rug-b', type: 'Rug', pos: [1.95, 4.0], props: { w: 2.3, d: 2.7, color: '#c6b9a0' } },
+    { id: 'bed', type: 'Bed', pos: [1.22, 4.0], rot: Math.PI / 2, props: { w: 1.6, l: 2.1, bedding: '#d8cfbd', throwColor: '#b8a98f', head: '#d6cebf' }, blocks: [1.7, 2.2] },
+    { id: 'bs-n', type: 'Nightstand', pos: [0.37, 2.95], rot: Math.PI / 2, props: { lamp: 'brass' }, blocks: [0.4, 0.45] },
+    { id: 'bs-s', type: 'Nightstand', pos: [0.37, 5.05], rot: Math.PI / 2, props: { lamp: 'fabric' }, blocks: [0.4, 0.45] },
+    { id: 'desk', type: 'Desk', pos: [0.4, 2.2], rot: Math.PI / 2, props: { w: 0.95 }, blocks: [0.95, 0.5] },
+    { id: 'desk-chair', type: 'Chair', pos: [0.95, 2.25], rot: -Math.PI / 2, props: { color: '#d9d0c1' } },
+    { id: 'mirror', type: 'OvalMirror', pos: [0.125, 2.25], rot: Math.PI / 2, props: { y: 1.4 } },
+    { id: 'wardrobe', type: 'Wardrobe', pos: [2.2, 2.03], props: { w: 2.5, d: 0.62, h: 2.45, panels: ['frost', 'clear', 'frost'] }, blocks: [2.5, 0.62] },
+    { id: 'bed-plant', type: 'Plant', pos: [0.28, 3.95], props: { kind: 'small', h: 0.28, pot: '#e2d9ca', y: 1.0 } },
+    { id: 'blind', type: 'RomanBlind', pos: [0.125, 3.95], rot: Math.PI / 2, props: { w: 1.9, h: 1.2, y: 2.2 } },
+    { id: 'basket', type: 'Basket', pos: [3.2, 5.7] },
+    { id: 'frame-b', type: 'Frame', pos: [0.125, 3.0], rot: Math.PI / 2, props: { w: 0.4, h: 0.5, y: 1.55, art: 'warm' } },
+    // ——— Bathroom
+    { id: 'p-t1', type: 'FinishPanel', pos: [10.685, 0.8], rot: -Math.PI / 2, props: { w: 1.37, h: 2.5, mat: 'terrazzo' } },
+    { id: 'p-t2', type: 'FinishPanel', pos: [9.95, 0.115], rot: 0, props: { w: 1.47, h: 2.5, mat: 'terrazzo' } },
+    { id: 'shower', type: 'Shower', pos: [9.97, 0.8], props: { cornerX: 10.685, cornerZ: 0.115, glassX: 9.25, glassZ: 1.5 }, blocks: [0, 0] },
+    { id: 'sh-g1', type: 'Nothing', pos: [9.97, 1.5], blocks: [1.44, 0.05] },
+    { id: 'sh-g2', type: 'Nothing', pos: [9.25, 0.55], blocks: [0.05, 0.9] },
+    { id: 'vanity', type: 'Vanity', pos: [10.43, 2.45], rot: -Math.PI / 2, props: { w: 0.85 }, blocks: [0.85, 0.5] },
+    { id: 'led-mirror', type: 'LEDMirror', pos: [10.675, 2.45], rot: -Math.PI / 2, props: { w: 0.75, h: 0.85, y: 1.1 } },
+    { id: 'wc', type: 'WC', pos: [10.42, 3.2], rot: -Math.PI / 2, blocks: [0.55, 0.4] },
+    { id: 'flush', type: 'FlushPlate', pos: [10.675, 3.2], rot: -Math.PI / 2 },
+    { id: 'rad', type: 'TowelRadiator', pos: [8.735, 1.65], rot: Math.PI / 2, props: { h: 1.2, w: 0.5 } },
+    { id: 'bath-shelf', type: 'Towels', pos: [10.6, 2.95], rot: -Math.PI / 2 },
+    // ——— Balcony
+    { id: 'deck-table', type: 'BistroTable', pos: [5.6, 7.95], blocks: [0.65, 0.65] },
+    { id: 'rattan-1', type: 'RattanChair', pos: [4.85, 7.95], rot: Math.PI / 2, blocks: [0.7, 0.7] },
+    { id: 'rattan-2', type: 'RattanChair', pos: [6.35, 7.95], rot: -Math.PI / 2, blocks: [0.7, 0.7] },
+    { id: 'bal-fig', type: 'Plant', pos: [3.95, 7.4], props: { kind: 'fiddle', h: 1.5, pot: '#d8cfc0' }, blocks: [0.55, 0.55] },
+    { id: 'bal-shrub-1', type: 'Planter', pos: [7.3, 8.3], props: { w: 0.5, d: 0.4 }, blocks: [0.5, 0.4] },
+    { id: 'bal-shrub-2', type: 'Planter', pos: [7.3, 7.35], props: { w: 0.45, d: 0.45 }, blocks: [0.45, 0.45] },
+    { id: 'bal-shrub-3', type: 'Planter', pos: [3.9, 8.35], props: { w: 0.5, d: 0.4 }, blocks: [0.5, 0.4] },
+    { id: 'string-lights', type: 'StringLights', pos: [0, 0], props: { from: [3.6, 8.6], to: [7.6, 8.6], y: 2.05, sag: 0.25, count: 14 } },
+  ],
+  stations: [
+    { id: 's-hall', roomId: 'hall', label: 'Entry Foyer', pos: [4.6, 0.95], look: [5.6, 4.6], caption: 'You arrive into a foyer that opens straight onto the living space.' },
+    { id: 's-living', roomId: 'living', label: 'Living & Dining', pos: [7.1, 6.0], look: [4.2, 4.2], caption: 'Cream corner sofa, oak TV wall and a slider that lets the balcony in.' },
+    { id: 's-kitchen', roomId: 'kitchen', label: 'Kitchen', pos: [7.25, 4.5], look: [7.2, 0.4], caption: 'Graphite and oak U-kitchen with a breakfast peninsula for two.' },
+    { id: 's-bedroom', roomId: 'bedroom', label: 'Master Bedroom', pos: [3.0, 5.7], look: [0.3, 3.4], caption: 'Window-lit bedroom with a dressing desk and a sliding wardrobe.' },
+    { id: 's-bath', roomId: 'bathroom', label: 'Bathroom', pos: [9.05, 3.25], look: [10.6, 1.6], caption: 'Terrazzo walk-in shower, floating vanity and a backlit mirror.' },
+    { id: 's-balcony', roomId: 'balcony', label: 'Balcony', pos: [5.6, 7.35], look: [5.6, 9.6], caption: 'A deck for morning coffee with the city beyond the glass.' },
+  ],
+  hotspots: [
+    { id: 'h-living', label: 'Living', pos: [6.1, 1.9, 4.6], goto: 's-living' },
+    { id: 'h-kitchen', label: 'Kitchen', pos: [7.2, 1.9, 1.3], goto: 's-kitchen' },
+    { id: 'h-bed', label: 'Bedroom', pos: [1.8, 1.9, 4.0], goto: 's-bedroom' },
+    { id: 'h-bath', label: 'Bathroom', pos: [9.7, 1.9, 2.0], goto: 's-bath' },
+    { id: 'h-bal', label: 'Balcony', pos: [5.6, 1.9, 7.9], goto: 's-balcony' },
+    { id: 'h-hall', label: 'Foyer', pos: [4.6, 1.9, 1.3], goto: 's-hall' },
+  ],
+  lights: [
+    { kind: 'point', pos: [4.6, 2.55, 1.2], intensity: 5, distance: 6, color: '#ffe7c4' },
+    { kind: 'point', pos: [5.6, 2.55, 4.0], intensity: 9, distance: 7, color: '#ffe3bd' },
+    { kind: 'point', pos: [7.6, 2.55, 5.4], intensity: 7, distance: 7, color: '#ffe3bd' },
+    { kind: 'point', pos: [6.4, 2.5, 1.2], intensity: 6, distance: 5, color: '#ffe0b3' },
+    { kind: 'point', pos: [8.0, 2.5, 1.2], intensity: 6, distance: 5, color: '#ffe0b3' },
+    { kind: 'point', pos: [1.8, 2.5, 4.0], intensity: 6, distance: 6, color: '#ffe4c2' },
+    { kind: 'point', pos: [9.7, 2.5, 1.9], intensity: 6, distance: 5, color: '#fff1dd' },
+    { kind: 'point', pos: [5.6, 2.5, 7.8], intensity: 3, distance: 5, color: '#ffe2b8' },
+  ],
+  spawn: { pos: [4.6, 1.0], look: [5.6, 4.6] },
+}
