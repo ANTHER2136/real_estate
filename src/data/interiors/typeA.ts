@@ -31,7 +31,7 @@ export const typeA: InteriorLayout = {
     { id: 'w-east', from: [10.8, 0], to: [10.8, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'window', at: 4.4, width: 1.5, sill: 0.95, head: 2.2 }] },
     { id: 's-a', from: [0, 7.0], to: [6.0, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'sliding', at: 0.6, width: 3.6, sill: 0, head: 2.4 }] },
     { id: 's-b', from: [6.0, 7.0], to: [10.8, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'window', at: 1.6, width: 1.7, sill: 0.95, head: 2.2 }] },
-    { id: 'bath-e', from: [2.6, 0], to: [2.6, 2.8], thickness: 0.15, finish: ['tile-beige', 'paint'], openings: [{ kind: 'door', at: 1.6, width: 0.8, head: 2.1 }] },
+    { id: 'bath-e', from: [2.6, 0], to: [2.6, 2.8], thickness: 0.15, finish: ['tile-beige', 'paint'], openings: [{ kind: 'door', at: 1.55, width: 0.85, head: 2.1 }] },
     { id: 'tv-wall', from: [0, 2.8], to: [3.5, 2.8], thickness: 0.15, finish: ['tile-beige', 'paint'] },
     { id: 'k-part', from: [6.0, 0], to: [6.0, 3.4], thickness: 0.15, finish: ['paint', 'paint'], openings: [{ kind: 'archway', at: 0.25, width: 2.55, head: 2.25 }] },
     { id: 'bed-n', from: [6.0, 3.4], to: [10.8, 3.4], thickness: 0.15, finish: ['paint', 'paint'] },
@@ -85,9 +85,9 @@ export const typeA: InteriorLayout = {
   stations: [
     { id: 's-hall', roomId: 'hall', label: 'Entry Foyer', pos: [3.7, 1.0], look: [3.2, 4.6], caption: 'Foyer opening onto the grey-sofa living room.' },
     { id: 's-living', roomId: 'living', label: 'Living Room', pos: [5.0, 6.3], look: [1.6, 3.6], caption: 'Corner sofa facing the TV partition; slider to the balcony behind you.' },
-    { id: 's-kitchen', roomId: 'kitchen', label: 'Kitchen', pos: [8.3, 3.2], look: [8.3, 0.4], caption: 'Island kitchen with three stools.' },
-    { id: 's-bedroom', roomId: 'bedroom', label: 'Master Bedroom', pos: [6.8, 6.4], look: [9.6, 3.9], caption: 'Bedroom with a sliding wardrobe wall and a study desk.' },
-    { id: 's-bath', roomId: 'bathroom', label: 'Bathroom', pos: [2.0, 2.1], look: [0.4, 0.6], caption: 'Compact terrazzo bathroom.' },
+    { id: 's-kitchen', roomId: 'kitchen', label: 'Kitchen', pos: [6.55, 2.25], look: [8.4, 1.1], caption: 'Island kitchen with three stools.' },
+    { id: 's-bedroom', roomId: 'bedroom', label: 'Master Bedroom', pos: [6.8, 6.1], look: [9.4, 4.1], caption: 'Bedroom with a sliding wardrobe wall and a study desk.' },
+    { id: 's-bath', roomId: 'bathroom', label: 'Bathroom', pos: [1.9, 1.85], look: [0.5, 0.9], caption: 'Compact terrazzo bathroom.' },
     { id: 's-balcony', roomId: 'balcony', label: 'Balcony', pos: [2.4, 7.35], look: [2.4, 9.6], caption: 'Bar-railing balcony with seating.' },
   ],
   hotspots: [

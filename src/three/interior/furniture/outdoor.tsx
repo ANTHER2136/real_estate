@@ -90,10 +90,6 @@ export function StringLights(p: FurnitureProps) {
           <Sph r={0.028} p={[0, -0.045, 0]} m={M.ledGlow()} shadow={false} />
         </group>
       ))}
-      {[0.25, 0.5, 0.75].map((t) => {
-        const q = curve.getPoint(t)
-        return <pointLight key={t} position={[q.x, q.y - 0.08, q.z]} intensity={0.9} distance={2.4} color="#ffcf8a" />
-      })}
     </group>
   )
 }

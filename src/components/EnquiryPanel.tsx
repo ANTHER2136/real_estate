@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { openBrochure } from '@/lib/brochure'
 import { buildPayload, contactFallback, enquirySchema, submitEnquiry, whatsappLink, type EnquiryForm } from '@/services/enquiry'
 import { useAppStore } from '@/store/useAppStore'
 
@@ -90,9 +91,12 @@ export default function EnquiryPanel() {
 
       <div className="flex flex-wrap gap-2">
         <button className="btn btn-primary" disabled={status.kind === 'sending'}>{status.kind === 'sending' ? 'Sending…' : intent === 'visit' ? 'Request site visit' : intent === 'callback' ? 'Request callback' : intent === 'brochure' ? 'Send brochure' : 'Send enquiry'}</button>
+        {intent === 'brochure' && (
+          <button type="button" className="btn" onClick={() => openBrochure(project, useAppStore.getState().areaUnit)}>Open Printable Brochure</button>
+        )}
         {wa ? <a className="btn" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a> : <span className="btn !cursor-default opacity-40" title="Set VITE_WHATSAPP_NUMBER to enable">WhatsApp not configured</span>}
       </div>
-      {intent === 'brochure' && <p className="text-xs text-white/45">No brochure file is attached to this sample project, so brochures are delivered by the sales team after the request is received.</p>}
+      {intent === 'brochure' && <p className="text-xs text-white/55">You can preview or print the provisional project brochure directly above, or submit your email for an official developer brochure.</p>}
     </form>
   )
 }

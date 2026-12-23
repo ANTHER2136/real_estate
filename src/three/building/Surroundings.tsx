@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useAppStore } from '@/store/useAppStore'
 import { M } from '@/three/materials/materials'
+import { glow } from '@/three/materials/textures'
 import { Acc } from './floorGeometry'
 
 const rnd = (seed: number) => {
@@ -28,35 +29,173 @@ function colored(g: THREE.BufferGeometry, color: string) {
   return ng
 }
 
-function treeGeometry() {
+/** Alpha-masked high-detail botanical leaf cluster texture (replaces smooth plastic sphere blobs). */
+function foliageLeafTexture() {
+  const S = 512, R = rnd(314)
+  const c = document.createElement('canvas'); c.width = S; c.height = S
+  const g = c.getContext('2d')!
+  g.clearRect(0, 0, S, S)
+  const cx = S / 2, cy = S / 2
+  // 280 overlapping organic botanical leaves with shadow core & sunlit crown rim
+  for (let i = 0; i < 280; i++) {
+    const ang = R() * Math.PI * 2
+    const rad = Math.pow(R(), 0.62) * (S * 0.42)
+    const lx = cx + Math.cos(ang) * rad
+    const ly = cy + Math.sin(ang) * rad * 0.92
+    const heightRatio = 1 - ly / S // 1 at top (sunlit), 0 at bottom (deep shadow)
+    const rx = 11 + R() * 14, ry = 5 + R() * 7
+    const rBase = 28 + heightRatio * 44 + (R() - 0.5) * 18
+    const gBase = 56 + heightRatio * 68 + (R() - 0.5) * 24
+    const bBase = 24 + heightRatio * 26 + (R() - 0.5) * 12
+    g.save()
+    g.translate(lx, ly)
+    g.rotate(R() * Math.PI * 2)
+    g.fillStyle = `rgb(${Math.max(12, rBase | 0)},${Math.max(24, gBase | 0)},${Math.max(10, bBase | 0)})`
+    g.beginPath()
+    g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
+    g.fill()
+    g.restore()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+
+/** Organic multi-branch botanical tree trunk geometry (paired with alpha-masked crossed foliage canopies). */
+function treeTrunkGeometry() {
   const parts: THREE.BufferGeometry[] = []
-  const trunk = new THREE.CylinderGeometry(0.16, 0.26, 3.4, 7); trunk.translate(0, 1.7, 0)
-  parts.push(colored(trunk, '#5a4430'))
-  const R = rnd(3)
-  const greens = ['#3c6b34', '#4a7a3a', '#335c2e']
-  for (let i = 0; i < 5; i++) {
-    const s = 1.6 + R() * 1.1
-    const b = new THREE.IcosahedronGeometry(s, 1)
-    b.translate((R() - 0.5) * 2.4, 4.0 + R() * 2.2, (R() - 0.5) * 2.4)
-    parts.push(colored(b, greens[i % 3]))
+  const trunk = new THREE.CylinderGeometry(0.14, 0.3, 3.8, 8); trunk.translate(0, 1.9, 0)
+  parts.push(colored(trunk, '#463423'))
+  for (let b = 0; b < 4; b++) {
+    const ang = (b / 4) * Math.PI * 2 + 0.35
+    const br = new THREE.CylinderGeometry(0.055, 0.12, 2.2, 6)
+    br.rotateZ(0.48); br.rotateY(ang); br.translate(Math.cos(ang) * 0.5, 3.55, Math.sin(ang) * 0.5)
+    parts.push(colored(br, '#4d3a28'))
   }
   return mergeGeometries(parts)!
 }
 
-function palmGeometry() {
+/** Crossed multi-angle botanical canopy cards (natural feathery silhouette from every camera angle). */
+function treeCanopyGeometry() {
   const parts: THREE.BufferGeometry[] = []
-  const trunk = new THREE.CylinderGeometry(0.13, 0.2, 4.6, 6); trunk.translate(0, 2.3, 0)
-  parts.push(colored(trunk, '#7a6347'))
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2
-    const f = new THREE.ConeGeometry(0.34, 2.8, 4)
-    f.rotateZ(Math.PI / 2 + 0.55)
-    f.translate(1.35, 0, 0)
-    f.rotateY(a)
-    f.translate(0, 4.75, 0)
-    parts.push(colored(f, i % 2 ? '#4f8a3b' : '#3d7330'))
+  const planes: [number, number, number, number, number, number][] = [
+    [0, 5.1, 0, 5.6, 5.2, 0],
+    [0, 5.1, 0, 5.6, 5.2, Math.PI / 3],
+    [0, 5.1, 0, 5.6, 5.2, (2 * Math.PI) / 3],
+    [0.85, 4.4, 0.6, 4.0, 3.6, 0.4],
+    [-0.85, 4.5, -0.5, 4.0, 3.6, 1.8],
+    [0, 6.2, 0, 3.8, 3.2, 0.9],
+  ]
+  for (const [x, y, z, w, h, ry] of planes) {
+    const p = new THREE.PlaneGeometry(w, h)
+    p.rotateY(ry)
+    p.translate(x, y, z)
+    parts.push(p)
   }
   return mergeGeometries(parts)!
+}
+
+/** Architectural palm with slender segmented trunk & gracefully arched fronds. */
+function palmGeometry() {
+  const parts: THREE.BufferGeometry[] = []
+  for (let s = 0; s < 5; s++) {
+    const seg = new THREE.CylinderGeometry(0.16 - s * 0.015, 0.19 - s * 0.015, 1.0, 7)
+    seg.translate(s * 0.05, 0.5 + s * 0.96, 0)
+    parts.push(colored(seg, s % 2 ? '#6e5840' : '#7b644a'))
+  }
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2
+    const droop = i % 2 ? 0.52 : 0.34
+    const inner = new THREE.ConeGeometry(0.26, 1.7, 4)
+    inner.rotateZ(Math.PI / 2 + droop); inner.translate(0.9, 0.1, 0); inner.rotateY(a); inner.translate(0.2, 5.1, 0)
+    parts.push(colored(inner, '#3c6e2f'))
+    const tip = new THREE.ConeGeometry(0.18, 1.5, 4)
+    tip.rotateZ(Math.PI / 2 + droop + 0.42); tip.translate(2.05, -0.32, 0); tip.rotateY(a); tip.translate(0.2, 5.1, 0)
+    parts.push(colored(tip, '#4e863b'))
+  }
+  return mergeGeometries(parts)!
+}
+
+/** Detailed multi-part sedan/SUV geometry with wheels, cabin glass, and body shell. */
+function buildCars(hd: number) {
+  const bodies: THREE.BufferGeometry[] = []
+  const lights: THREE.BufferGeometry[] = []
+
+  const addCar = (x: number, z: number, c: string, rot: number) => {
+    const gParts: THREE.BufferGeometry[] = []
+    // lower chassis
+    const lower = new THREE.BoxGeometry(4.3, 0.58, 1.82); lower.translate(0, 0.58, 0)
+    gParts.push(colored(lower, c))
+    // sloped cabin
+    const cab = new THREE.BoxGeometry(2.15, 0.56, 1.56); cab.translate(-0.22, 1.12, 0)
+    gParts.push(colored(cab, '#1d2630'))
+    // roof cap
+    const roof = new THREE.BoxGeometry(1.75, 0.08, 1.48); roof.translate(-0.22, 1.42, 0)
+    gParts.push(colored(roof, c))
+    // 4 wheels + alloy hubs
+    for (const wx of [-1.28, 1.28]) {
+      for (const wz of [-0.9, 0.9]) {
+        const tire = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14)
+        tire.rotateX(Math.PI / 2); tire.translate(wx, 0.34, wz)
+        gParts.push(colored(tire, '#191a1c'))
+        const rim = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10)
+        rim.rotateX(Math.PI / 2); rim.translate(wx, 0.34, wz)
+        gParts.push(colored(rim, '#b9bec4'))
+      }
+    }
+    const merged = mergeGeometries(gParts)!
+    merged.rotateY(rot); merged.translate(x, 0, z)
+    bodies.push(merged)
+
+    // headlights (front +x) & taillights (rear -x)
+    const lParts: THREE.BufferGeometry[] = []
+    for (const lz of [-0.62, 0.62]) {
+      const head = new THREE.BoxGeometry(0.08, 0.16, 0.32); head.translate(2.16, 0.62, lz)
+      lParts.push(colored(head, '#fff5d4'))
+      const tail = new THREE.BoxGeometry(0.08, 0.14, 0.34); tail.translate(-2.16, 0.64, lz)
+      lParts.push(colored(tail, '#e83d2c'))
+    }
+    const lMerged = mergeGeometries(lParts)!
+    lMerged.rotateY(rot); lMerged.translate(x, 0, z)
+    lights.push(lMerged)
+  }
+
+  addCar(-28, hd + 13.4, '#366f9e', 0)
+  addCar(1.5, hd + 15.8, '#6e282d', Math.PI)
+  addCar(25, hd + 13.6, '#232b36', Math.PI)
+  addCar(-10, hd + 15.6, '#d9d4cb', 0)
+
+  return { body: mergeGeometries(bodies)!, lights: mergeGeometries(lights)! }
+}
+
+/** Loads the real photographic distant high-rise tower facade extracted from ddsr-heights.webp. */
+function skylineTexture() {
+  const t = new THREE.TextureLoader().load('/assets/textures/skyline-tower-real.webp')
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+
+/** Subtle courtyard stone paver texture. */
+function paverTexture() {
+  const S = 256, R = rnd(97)
+  const c = document.createElement('canvas'); c.width = S; c.height = S
+  const g = c.getContext('2d')!
+  g.fillStyle = '#8b8375'; g.fillRect(0, 0, S, S)
+  const cols = 4, rows = 8, cw = S / cols, rh = S / rows
+  for (let r = 0; r < rows; r++) {
+    for (let q = -1; q <= cols; q++) {
+      const off = r % 2 ? cw / 2 : 0
+      const v = 0.92 + R() * 0.16
+      g.fillStyle = `rgb(${(162 * v) | 0},${(152 * v) | 0},${(138 * v) | 0})`
+      g.fillRect(q * cw + off + 1.5, r * rh + 1.5, cw - 3, rh - 3)
+    }
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 4); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  return t
 }
 
 function Instanced({ geo, spots, mat }: { geo: THREE.BufferGeometry; spots: { x: number; z: number; s: number; r: number }[]; mat: THREE.Material }) {
@@ -73,118 +212,191 @@ function Instanced({ geo, spots, mat }: { geo: THREE.BufferGeometry; spots: { x:
 
 export default function Surroundings() {
   const spec = useAppStore((s) => s.project.building)
-  const hw = spec.width / 2 + 1.6, hd = spec.depth / 2 + 1.3
+  const hw = spec.width / 2 + 1.8, hd = spec.depth / 2 + 1.5
 
-  const tree = useMemo(treeGeometry, [])
+  const treeTrunk = useMemo(treeTrunkGeometry, [])
+  const treeCanopy = useMemo(treeCanopyGeometry, [])
+  const leafTex = useMemo(foliageLeafTexture, [])
+  const canopyMat = useMemo(() => new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.38, roughness: 0.86, side: THREE.DoubleSide }), [leafTex])
   const palm = useMemo(palmGeometry, [])
-  const treeMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), [])
+  const treeMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), [])
+  const cars = useMemo(() => buildCars(hd), [hd])
+  const paverTex = useMemo(paverTexture, [])
+  const lampGlow = useMemo(() => glow(), [])
 
   const trees = useMemo(() => {
     const R = rnd(7), out: { x: number; z: number; s: number; r: number }[] = []
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 75; i++) {
       const side = R()
-      const x = (R() - 0.5) * 220, z = side < 0.5 ? -hd - 6 - R() * 45 : hd + 22 + R() * 30
-      if (Math.abs(x) < hw + 4 && z > 0 && z < hd + 22) continue
-      out.push({ x, z, s: 0.8 + R() * 0.7, r: R() * 6 })
+      const x = (R() - 0.5) * 230, z = side < 0.5 ? -hd - 7 - R() * 50 : hd + 23 + R() * 35
+      if (Math.abs(x) < hw + 5 && z > 0 && z < hd + 23) continue
+      out.push({ x, z, s: 0.85 + R() * 0.75, r: R() * 6 })
     }
-    // framing trees (like the render): large at far left / right foreground
-    out.push({ x: -52, z: hd + 28, s: 2.1, r: 0 }, { x: 54, z: hd + 26, s: 2.3, r: 1 }, { x: -30, z: hd + 20, s: 1.2, r: 2 }, { x: 31, z: hd + 22, s: 1.3, r: 3 })
+    // foreground framing trees matching ddsr-heights.webp composition
+    out.push(
+      { x: -50, z: hd + 28, s: 2.1, r: 0.4 },
+      { x: 52, z: hd + 26, s: 2.2, r: 1.2 },
+      { x: -30, z: hd + 20, s: 1.25, r: 2.1 },
+      { x: 32, z: hd + 21, s: 1.35, r: 3.0 },
+    )
     return out
   }, [hd, hw])
 
-  const palms = useMemo(() => Array.from({ length: 7 }, (_, i) => ({ x: -14 + i * 5, z: hd + 5.2, s: 1, r: i * 0.9 })), [hd])
+  const palms = useMemo(() => Array.from({ length: 8 }, (_, i) => ({ x: -16 + i * 4.6, z: hd + 5.2, s: 0.95, r: i * 1.1 })), [hd])
 
   const shrubs = useMemo(() => {
     const R = rnd(11), out: { x: number; z: number; s: number; r: number }[] = []
-    for (let i = 0; i < 36; i++) out.push({ x: -34 + i * 1.9 + R(), z: hd + 8.2 + R() * 1.4, s: 0.5 + R() * 0.5, r: R() * 6 })
+    for (let i = 0; i < 42; i++) out.push({ x: -38 + i * 1.85 + R() * 0.4, z: hd + 8.6 + R() * 1.2, s: 0.45 + R() * 0.45, r: R() * 6 })
+    // landscaped foreground median hedge along road edge
+    for (let i = 0; i < 28; i++) out.push({ x: -34 + i * 2.5, z: hd + 20.6, s: 0.55 + R() * 0.25, r: R() * 6 })
     return out
   }, [hd])
-  const shrubGeo = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 1); g.translate(0, 0.7, 0); return colored(g, '#4b7a3a') }, [])
-
-  const cars = useMemo(() => {
-    const a = new Acc()
-    const car = (x: number, z: number, c: string, rot: number) => {
-      const body = new THREE.BoxGeometry(4.2, 0.8, 1.8)
-      body.translate(0, 0.65, 0)
-      const cab = new THREE.BoxGeometry(2.3, 0.7, 1.6)
-      cab.translate(-0.2, 1.3, 0)
-      const g = mergeGeometries([colored(body, c), colored(cab, '#222a33')])!
-      g.rotateY(rot); g.translate(x, 0, z)
-      a.add(g, '#ffffff')
-    }
-    car(-28, hd + 12.5, '#3b82b5', 0)
-    car(2, hd + 14.5, '#7a2e30', Math.PI)
-    car(24, hd + 13, '#202731', Math.PI)
-    const g = a.build()!
-    return g
-  }, [hd])
-
-  // distant towers (silhouettes) + facade texture
-  const towers = useMemo(() => {
-    const R = rnd(21)
-    const tex = (() => {
-      const c = document.createElement('canvas'); c.width = 128; c.height = 256
-      const g = c.getContext('2d')!
-      g.fillStyle = '#c8d3e0'; g.fillRect(0, 0, 128, 256)
-      for (let y = 6; y < 256; y += 12) for (let x = 6; x < 128; x += 12) { g.fillStyle = R() < 0.4 ? '#ffe6a8' : '#7b8da3'; g.fillRect(x, y, 7, 7) }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t
-    })()
-    return { tex, list: [[-95, -10, 22, 80, 20], [-120, -60, 24, 110, 24], [100, -20, 24, 90, 22], [125, 30, 22, 70, 20], [-80, -90, 26, 100, 26], [70, -100, 24, 85, 22], [0, -150, 30, 120, 26]] as number[][] }
+  const shrubGeo = useMemo(() => {
+    const g1 = new THREE.DodecahedronGeometry(0.9, 1); g1.scale(1.2, 0.75, 1.1); g1.translate(0, 0.55, 0)
+    const g2 = new THREE.DodecahedronGeometry(0.65, 1); g2.translate(0.55, 0.45, 0.25)
+    return mergeGeometries([colored(g1, '#3b6a2f'), colored(g2, '#4c7c3a')])!
   }, [])
 
+  const towers = useMemo(() => ({
+    tex: skylineTexture(),
+    list: [
+      [-86, -8, 22, 82, 20], [-118, -48, 26, 114, 24], [-145, -20, 24, 92, 22], [-66, -78, 24, 98, 22],
+      [92, -14, 24, 94, 22], [122, 18, 22, 78, 20], [142, -32, 26, 108, 24], [74, -84, 24, 88, 22],
+      [-95, -110, 28, 122, 26], [-38, -138, 26, 106, 24], [12, -155, 32, 132, 26], [56, -135, 28, 112, 24],
+      [-155, -88, 30, 124, 28], [155, -78, 28, 116, 26], [-115, 24, 20, 68, 20], [115, 42, 22, 62, 20],
+    ] as number[][],
+  }), [])
+
+  // compound boundary wall + wrought iron gate piers + manicured podium planters
+  const perimeter = useMemo(() => {
+    const a = new Acc()
+    for (const sx of [-1, 1]) {
+      const gx = sx * (hw + 8.5)
+      a.box(0.88, 2.6, 0.88, gx, 1.3, hd + 3.2, '#b8a282')
+      a.box(1.1, 0.22, 1.1, gx, 2.68, hd + 3.2, '#ede6da')
+      a.box(0.88, 2.6, 0.88, gx + sx * 4.2, 1.3, hd + 3.2, '#b8a282')
+      a.box(1.1, 0.22, 1.1, gx + sx * 4.2, 2.68, hd + 3.2, '#ede6da')
+      // ornate dark wrought-iron gate bars between piers
+      a.box(4.0, 0.08, 0.08, gx + sx * 2.1, 2.1, hd + 3.2, '#222325')
+      a.box(4.0, 0.08, 0.08, gx + sx * 2.1, 0.35, hd + 3.2, '#222325')
+      for (let p = 0; p < 10; p++) {
+        a.box(0.05, 1.85, 0.05, gx + sx * (0.4 + p * 0.38), 1.25, hd + 3.2, '#222325')
+      }
+      a.box(14, 1.65, 0.36, gx + sx * 11.4, 0.82, hd + 3.2, '#a89376')
+    }
+    // stone planter boxes around podium palms
+    for (let i = 0; i < 8; i++) {
+      const px = -16 + i * 4.6
+      a.box(1.5, 0.55, 1.5, px, 0.32, hd + 5.2, '#c8b8a0')
+      a.box(1.62, 0.1, 1.62, px, 0.62, hd + 5.2, '#eee6da')
+    }
+    return a.build()!
+  }, [hw, hd])
+
   const dusk = useAppStore((s) => s.timeOfDay) === 'dusk'
-  const towerMat = useRef<THREE.MeshBasicMaterial>(null)
-  useFrame(() => { if (towerMat.current) towerMat.current.color.set(dusk ? '#9fb0c6' : '#d8e2ee') })
+  const towerMats = useRef<(THREE.MeshStandardMaterial | null)[]>([])
+  useFrame(() => {
+    const col = dusk ? '#9aaec7' : '#d5e0ec'
+    for (const m of towerMats.current) if (m) m.color.set(col)
+  })
 
   return (
     <group>
-      {/* lawn + site */}
+      {/* landscaped lawn */}
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[600, 600]} />
-        <primitive object={(() => { const m = M.grass().clone() as THREE.MeshStandardMaterial; if (m.map) { m.map = m.map.clone(); m.map.repeat.set(60, 60); m.map.needsUpdate = true } return m })()} attach="material" />
+        <planeGeometry args={[620, 620]} />
+        <primitive object={(() => { const m = M.grass().clone() as THREE.MeshStandardMaterial; if (m.map) { m.map = m.map.clone(); m.map.repeat.set(64, 64); m.map.needsUpdate = true } return m })()} attach="material" />
       </mesh>
-      {/* road + pavement */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.0, hd + 16]} receiveShadow>
-        <planeGeometry args={[400, 9]} />
-        <primitive object={(() => { const m = M.asphalt().clone() as THREE.MeshStandardMaterial; if (m.map) { m.map = m.map.clone(); m.map.repeat.set(40, 1); m.map.needsUpdate = true } return m })()} attach="material" />
+      {/* asphalt avenue with subtle evening sheen */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.0, hd + 15.2]} receiveShadow>
+        <planeGeometry args={[420, 9.6]} />
+        <primitive object={(() => { const m = M.asphalt().clone() as THREE.MeshStandardMaterial; m.roughness = 0.52; m.metalness = 0.08; if (m.map) { m.map = m.map.clone(); m.map.repeat.set(42, 1); m.map.needsUpdate = true } return m })()} attach="material" />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, hd + 16]}>
-        <planeGeometry args={[400, 0.18]} />
-        <meshBasicMaterial color="#d9d3c0" />
+      {/* warm headlight projection pools on dusk road */}
+      {dusk && (
+        <group>
+          <mesh rotation-x={-Math.PI / 2} position={[-23.5, 0.035, hd + 13.4]}>
+            <planeGeometry args={[6.5, 2.8]} />
+            <meshBasicMaterial map={lampGlow} transparent opacity={0.38} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+          </mesh>
+          <mesh rotation-x={-Math.PI / 2} position={[-3.2, 0.035, hd + 15.8]}>
+            <planeGeometry args={[6.5, 2.8]} />
+            <meshBasicMaterial map={lampGlow} transparent opacity={0.38} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+          </mesh>
+          <mesh rotation-x={-Math.PI / 2} position={[20.5, 0.035, hd + 13.6]}>
+            <planeGeometry args={[6.5, 2.8]} />
+            <meshBasicMaterial map={lampGlow} transparent opacity={0.38} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+          </mesh>
+        </group>
+      )}
+      {/* dashed road centre markings */}
+      {Array.from({ length: 24 }, (_, i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position={[-115 + i * 10, 0.03, hd + 15.2]}>
+          <planeGeometry args={[4.5, 0.16]} />
+          <meshBasicMaterial color="#e0d9c5" />
+        </mesh>
+      ))}
+      {/* sidewalk + granite curb */}
+      <mesh position={[0, 0.09, hd + 9.1]} receiveShadow>
+        <boxGeometry args={[420, 0.18, 3.0]} />
+        <meshStandardMaterial color="#8f8a81" roughness={0.92} />
       </mesh>
-      <mesh position={[0, 0.08, hd + 9.2]} receiveShadow>
-        <boxGeometry args={[400, 0.16, 4.2]} />
-        <meshStandardMaterial color="#8d8a82" roughness={0.95} />
+      <mesh position={[0, 0.11, hd + 10.6]} receiveShadow>
+        <boxGeometry args={[420, 0.22, 0.24]} />
+        <meshStandardMaterial color="#b5afa4" roughness={0.85} />
       </mesh>
-      {/* forecourt */}
-      <mesh position={[-2, 0.06, hd + 4]} receiveShadow>
-        <boxGeometry args={[hw * 2 + 8, 0.12, 8.5]} />
-        <meshStandardMaterial color="#a39c8e" roughness={0.9} />
+      {/* paved stone forecourt */}
+      <mesh position={[-1.5, 0.06, hd + 4.1]} receiveShadow>
+        <boxGeometry args={[hw * 2 + 10, 0.12, 8.6]} />
+        <meshStandardMaterial map={paverTex} roughness={0.85} />
       </mesh>
 
-      <Instanced geo={tree} spots={trees} mat={treeMat} />
+      <Instanced geo={treeTrunk} spots={trees} mat={treeMat} />
+      <Instanced geo={treeCanopy} spots={trees} mat={canopyMat} />
       <Instanced geo={palm} spots={palms} mat={treeMat} />
       <Instanced geo={shrubGeo} spots={shrubs} mat={treeMat} />
-      <mesh geometry={cars} castShadow>
-        <meshStandardMaterial vertexColors roughness={0.35} metalness={0.4} />
+
+      {/* detailed vehicles + glowing headlights/taillights */}
+      <mesh geometry={cars.body} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.25} metalness={0.55} envMapIntensity={1.3} />
+      </mesh>
+      <mesh geometry={cars.lights}>
+        <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
 
-      {/* lamp posts */}
-      {[-24, -8, 8, 24].map((x) => (
-        <group key={x} position={[x, 0, hd + 11.6]}>
-          <mesh position={[0, 3.3, 0]} castShadow><cylinderGeometry args={[0.06, 0.09, 6.6, 8]} /><meshStandardMaterial color="#2a2c2e" roughness={0.5} metalness={0.6} /></mesh>
-          <mesh position={[0, 6.6, 0.5]}><sphereGeometry args={[0.28, 12, 8]} /><meshBasicMaterial color="#ffe3a8" toneMapped={false} /></mesh>
+      {/* compound wall & entrance gate piers */}
+      <mesh geometry={perimeter} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.88} />
+      </mesh>
+
+      {/* architectural streetlamps with soft dusk halos */}
+      {[-28, -12, 4, 20, 36].map((x) => (
+        <group key={x} position={[x, 0, hd + 10.2]}>
+          <mesh position={[0, 3.4, 0]} castShadow><cylinderGeometry args={[0.055, 0.095, 6.8, 10]} /><meshStandardMaterial color="#252729" roughness={0.4} metalness={0.75} /></mesh>
+          <mesh position={[0, 6.75, 0.45]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.04, 0.04, 0.9, 8]} /><meshStandardMaterial color="#252729" roughness={0.4} metalness={0.75} /></mesh>
+          <mesh position={[0, 6.72, 0.92]}><sphereGeometry args={[0.24, 14, 10]} /><meshBasicMaterial color="#ffe8b8" toneMapped={false} /></mesh>
+          {dusk && (
+            <sprite position={[0, 6.6, 0.92]} scale={[4.8, 4.8, 1]}>
+              <spriteMaterial map={lampGlow} transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            </sprite>
+          )}
         </group>
       ))}
 
-      {/* gate pier (right of the site, as in the render) */}
-      <mesh position={[hw + 9, 1.2, hd + 3]} castShadow><boxGeometry args={[0.8, 2.4, 0.8]} /><meshStandardMaterial color="#a89572" roughness={0.9} /></mesh>
-
-      {/* background skyline silhouettes */}
+      {/* distant high-rise city skyline */}
       {towers.list.map(([x, z, w, h, d], i) => (
-        <mesh key={i} position={[x * 1.9, h / 2 - 2, z * 1.9 - 40]}>
+        <mesh key={i} position={[x * 1.9, h / 2 - 2, z * 1.9 - 42]}>
           <boxGeometry args={[w, h, d]} />
-          <meshBasicMaterial ref={i === 0 ? towerMat : undefined} map={towers.tex} color="#9fb0c6" fog />
+          <meshStandardMaterial
+            ref={(el) => { towerMats.current[i] = el }}
+            map={towers.tex}
+            emissiveMap={towers.tex}
+            emissive={dusk ? '#ffe3a8' : '#000000'}
+            emissiveIntensity={dusk ? 0.25 : 0}
+            color="#9aaec7"
+            roughness={0.7}
+            fog
+          />
         </mesh>
       ))}
     </group>

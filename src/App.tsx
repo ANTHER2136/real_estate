@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Route, Routes, useParams } from 'react-router-dom'
 import ApartmentPanel from './components/ApartmentPanel'
 import BuildingHud from './components/BuildingHud'
+import CinemaExperience from './components/CinemaExperience'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import Fallback2D from './components/Fallback2D'
 import Hero from './components/Hero'
@@ -24,6 +25,7 @@ function hasWebGL() {
 function Experience() {
   const { slug } = useParams()
   const fade = useAppStore((s) => s.fade)
+  const viewMode = useAppStore((s) => s.viewMode)
   const [gl] = useState(hasWebGL)
 
   useEffect(() => {
@@ -46,14 +48,19 @@ function Experience() {
 
   return (
     <main className="relative h-full w-full overflow-hidden">
-      {gl ? (
+      {viewMode === 'cinema' ? (
+        <>
+          <CinemaExperience />
+          <Panels />
+        </>
+      ) : gl ? (
         <ErrorBoundary fallback={(e) => fb(e.message.slice(0, 80))}>
           <Suspense fallback={null}><Scene /></Suspense>
           <Hero /><BuildingHud /><ApartmentPanel /><InteriorHud /><Panels />
         </ErrorBoundary>
       ) : fb('WebGL is not supported on this device')}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-[#14110e]" style={{ opacity: fade }} />
-      <Loading />
+      {viewMode === '3d' && <Loading />}
     </main>
   )
 }

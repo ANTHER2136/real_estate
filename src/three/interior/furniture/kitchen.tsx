@@ -111,6 +111,8 @@ export function Peninsula(p: FurnitureProps) {
       {/* waterfall ends */}
       <Bx s={[0.04, WT_Y, 0.92]} p={[0.02, WT_Y / 2, 0.4]} m={M.stone()} />
       {island && <Bx s={[0.04, WT_Y, 0.92]} p={[L - 0.02, WT_Y / 2, 0.4]} m={M.stone()} />}
+      {/* recessed warm under-counter LED strip beneath breakfast overhang */}
+      <Bx s={[L - 0.14, 0.01, 0.018]} p={[L / 2, WT_Y - 0.028, 0.64]} m={M.ledGlow()} shadow={false} />
     </G>
   )
 }

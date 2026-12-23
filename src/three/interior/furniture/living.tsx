@@ -68,9 +68,9 @@ export function TVWall(p: FurnitureProps) {
       )))}
       <Bx s={[w, h - 0.1, d]} p={[0, 0.1 + (h - 0.1) / 2, 0]} m={M.veneer()} />
       {/* drawer fronts + open media bay */}
-      <Bx s={[0.62, h - 0.16, 0.02]} p={[-w / 2 + 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.002]} m={M.veneer()} />
-      <Bx s={[0.62, h - 0.16, 0.02]} p={[w / 2 - 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.002]} m={M.veneer()} />
-      <Bx s={[w - 1.4, h - 0.18, 0.02]} p={[0, 0.1 + (h - 0.1) / 2, d / 2 - 0.01]} m={M.solid('#1b1a19', 0.9)} />
+      <Bx s={[0.62, h - 0.16, 0.02]} p={[-w / 2 + 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.008]} m={M.veneer()} />
+      <Bx s={[0.62, h - 0.16, 0.02]} p={[w / 2 - 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.008]} m={M.veneer()} />
+      <Bx s={[w - 1.4, h - 0.18, 0.02]} p={[0, 0.1 + (h - 0.1) / 2, d / 2 - 0.04]} m={M.solid('#1b1a19', 0.9)} />
       <Bx s={[0.18, 0.06, 0.16]} p={[0.02, 0.26, 0.05]} m={M.black()} />
       {/* books in the bay */}
       <Bx s={[0.3, 0.05, 0.2]} p={[-0.1, 0.19, 0.05]} m={M.solid('#cfc6b6', 0.9)} />
@@ -187,7 +187,14 @@ function getLeaf(kind: 'fiddle' | 'monstera' | 'small'): THREE.BufferGeometry {
   return g
 }
 
-const leafMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, side: THREE.DoubleSide })
+const leafMat = new THREE.MeshPhysicalMaterial({
+  color: '#ffffff',
+  roughness: 0.42,
+  metalness: 0.02,
+  clearcoat: 0.42,
+  clearcoatRoughness: 0.32,
+  side: THREE.DoubleSide,
+})
 
 export function Plant(p: FurnitureProps) {
   const kind = str(p.kind, 'fiddle') as 'fiddle' | 'monstera' | 'small'
@@ -238,7 +245,7 @@ export function Plant(p: FurnitureProps) {
       )}
       <group position={[0, standH, 0]}>
         <Cyl r={pr * 0.82} rb={pr * 0.62} h={ph} p={[0, ph / 2, 0]} m={potColor === 'terracotta' ? M.terracotta() : M.solid(potColor, 0.55)} seg={28} />
-        <Cyl r={pr * 0.8} h={0.01} p={[0, ph - 0.005, 0]} m={M.soil()} seg={20} shadow={false} />
+        <Cyl r={pr * 0.74} h={0.014} p={[0, ph - 0.014, 0]} m={M.soil()} seg={20} shadow={false} />
         {kind !== 'small' && <Cyl r={0.013} rb={0.02} h={h * 0.75} p={[0, ph + h * 0.375, 0]} m={M.trunk()} seg={6} />}
         <instancedMesh ref={ref} args={[getLeaf(kind), leafMat, count]} castShadow receiveShadow frustumCulled={false} />
       </group>
@@ -298,7 +305,6 @@ export function Pendant(p: FurnitureProps) {
       <Cyl r={0.003} h={drop} p={[0, drop / 2, 0]} m={M.black()} seg={4} shadow={false} />
       <Sph r={0.11} p={[0, -0.02, 0]} m={M.glass()} shadow={false} />
       <Sph r={0.045} p={[0, -0.02, 0]} m={M.ledGlow()} shadow={false} />
-      <pointLight position={[0, -0.05, 0]} intensity={1.2} distance={2.2} color="#ffd9a3" />
     </group>
   )
 }

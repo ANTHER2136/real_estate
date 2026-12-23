@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
+import { assetById } from '@/data/asset-manifest'
 import { useAppStore } from '@/store/useAppStore'
 import { Badge } from './Badge'
 import EnquiryPanel from './EnquiryPanel'
+import GalleryPanel from './GalleryPanel'
 
 function Shell({ title, eyebrow, children, wide }: { title: string; eyebrow: string; children: React.ReactNode; wide?: boolean }) {
   const close = useAppStore((s) => s.closePanel)
@@ -26,19 +28,38 @@ function Shell({ title, eyebrow, children, wide }: { title: string; eyebrow: str
 export default function Panels() {
   const panel = useAppStore((s) => s.panel)
   const p = useAppStore((s) => s.project)
+  const openPanel = useAppStore((s) => s.openPanel)
   if (panel === 'none') return null
 
+  if (panel === 'gallery') return <GalleryPanel />
   if (panel === 'enquiry') return <Shell title="Enquire" eyebrow={p.project.name} wide><EnquiryPanel /></Shell>
 
   if (panel === 'amenities') return (
-    <Shell title="Amenities" eyebrow="Life beyond the door">
-      <ul className="grid gap-px bg-white/10">
-        {p.amenities.map((a) => (
-          <li key={a.id} className="bg-[#1b1714] p-4">
-            <div className="flex items-baseline justify-between"><b className="serif text-xl">{a.name}</b><span className="eyebrow">{a.level}</span></div>
-            <p className="mt-1 text-sm text-white/65">{a.blurb}</p>
-          </li>
-        ))}
+    <Shell title="Amenities" eyebrow="Life beyond the door" wide>
+      <ul className="grid gap-3">
+        {p.amenities.map((a) => {
+          const asset = a.assetId ? assetById(a.assetId) : undefined
+          return (
+            <li key={a.id} className="overflow-hidden border border-white/10 bg-[#1b1714]">
+              {asset && (
+                <button
+                  onClick={() => openPanel('gallery')}
+                  className="block w-full overflow-hidden border-b border-white/10"
+                  title="Open in render gallery"
+                >
+                  <img src={asset.optimised} alt={a.name} loading="lazy" className="aspect-[16/9] w-full object-cover transition-transform duration-500 hover:scale-105" />
+                </button>
+              )}
+              <div className="p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <b className="serif text-xl"><span className="mr-2 text-[var(--color-bronze-soft)]">{a.glyph}</span>{a.name}</b>
+                  <span className="eyebrow shrink-0">{a.level}</span>
+                </div>
+                <p className="mt-1 text-sm text-white/65">{a.blurb}</p>
+              </div>
+            </li>
+          )
+        })}
       </ul>
       <div className="mt-4"><Badge prov={p.project.provenance} label="Sample amenities list" /></div>
     </Shell>
@@ -46,11 +67,18 @@ export default function Panels() {
 
   if (panel === 'location') {
     const a = p.project.address
+    const mapsLink = `https://www.google.com/maps/search/?api=1&query=${p.location.lat},${p.location.lng}`
     return (
       <Shell title="Location" eyebrow={`${a.locality}, ${a.city}`}>
         <div className="flex flex-wrap items-center gap-2 text-sm"><span>{a.line1}, {a.locality}, {a.city}, {a.state} {a.pin}</span><Badge prov={p.location.provenance} label="Sample address" /></div>
         {p.location.mapEmbedUrl ? (
-          <iframe title="Project location map" src={p.location.mapEmbedUrl} className="mt-4 h-64 w-full border border-white/10" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          <div className="mt-4">
+            <iframe title="Project location map" src={p.location.mapEmbedUrl} className="h-64 w-full border border-white/15 bg-black/40" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <div className="mt-2 flex items-center justify-between text-xs text-white/55">
+              <span>{p.location.lat.toFixed(4)}° N, {p.location.lng.toFixed(4)}° E</span>
+              <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="text-[var(--color-bronze-soft)] underline underline-offset-4 hover:text-white">Open in Google Maps ↗</a>
+            </div>
+          </div>
         ) : (
           <div className="mt-4 flex h-40 items-center justify-center border border-dashed border-white/20 p-4 text-center text-xs text-white/50">No map configured. Set <code className="mx-1">location.mapEmbedUrl</code> in the project config to show a live map.</div>
         )}

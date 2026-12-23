@@ -13,6 +13,7 @@ export default function InteriorHud() {
   const apt = useAppStore(selectApartmentObj)
   const type = useAppStore(selectTypeObj)
   const mode = useAppStore((s) => s.walkMode)
+  const interiorMode = useAppStore((s) => s.interiorMode)
   const stationId = useAppStore((s) => s.stationId)
   const playing = useAppStore((s) => s.guidedPlaying)
   const showRef = useAppStore((s) => s.showReference)
@@ -58,15 +59,23 @@ export default function InteriorHud() {
           {station && <p className="mt-1 max-w-xs text-xs text-white/65">{station.caption}</p>}
         </div>
         <div className="pointer-events-auto flex flex-wrap justify-end gap-2 text-xs">
-          <button className="btn !px-3 !py-2" onClick={() => st().exitInterior('floor')}>← Back to floor</button>
-          <button className="btn !px-3 !py-2" onClick={() => st().exitInterior('building')}>Building</button>
+          <button
+            className="btn !bg-[#14110e]/80 !px-3 !py-2 backdrop-blur-md"
+            onClick={() => st().set({ interiorMode: interiorMode === 'pano' ? '3d' : 'pano' })}
+          >
+            {interiorMode === 'pano' ? '3D Free Walk (WASD)' : '360° Photorealistic'}
+          </button>
+          <button className="btn !bg-[#14110e]/80 !px-3 !py-2 backdrop-blur-md" onClick={() => st().exitInterior('floor')}>← Back to floor</button>
+          <button className="btn !bg-[#14110e]/80 !px-3 !py-2 backdrop-blur-md" onClick={() => st().exitInterior('building')}>Building</button>
           <button className="btn btn-primary !px-3 !py-2" onClick={() => st().openPanel('enquiry', { apartmentId: apt.id, floor: apt.floor, intent: 'enquiry' })}>Enquire</button>
         </div>
       </div>
 
       {help && mode !== 'scroll' && (
         <div className="pointer-events-none absolute left-1/2 top-28 z-20 -translate-x-1/2 bg-black/55 px-4 py-2 text-xs tracking-wide text-white/85">
-          {coarse ? 'Drag to look · use the stick to walk' : 'Drag to look · W A S D or arrow keys to walk · Shift to hurry'}
+          {interiorMode === 'pano'
+            ? 'Drag 360° to look around · Scroll to zoom · Click room hotspots to walk inside'
+            : coarse ? 'Drag to look · use the stick to walk' : 'Drag to look · W A S D or arrow keys to walk · Shift to hurry'}
         </div>
       )}
 
@@ -80,7 +89,16 @@ export default function InteriorHud() {
         )}
         <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 text-xs">
           {layout.stations.map((s) => (
-            <button key={s.id} onClick={() => { st().set({ walkMode: mode === 'scroll' ? 'guided' : mode }); st().goStation(s.id) }} className={`border px-2.5 py-1.5 ${s.id === stationId ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] text-[#1b1510]' : 'border-white/15 bg-black/45'}`}>{s.label}</button>
+            <button
+              key={s.id}
+              onClick={() => {
+                if (mode === 'scroll') st().set({ walkMode: 'guided' })
+                st().goStation(s.id)
+              }}
+              className={`border px-2.5 py-1.5 ${s.id === stationId ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] text-[#1b1510]' : 'border-white/15 bg-black/45'}`}
+            >
+              {s.label}
+            </button>
           ))}
         </div>
         <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 text-xs">

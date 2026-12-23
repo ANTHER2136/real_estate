@@ -1,5 +1,5 @@
-import { Html, useTexture } from '@react-three/drei'
-import { useMemo, type ReactNode } from 'react'
+import { ContactShadows, Environment, Html, Lightformer, useTexture } from '@react-three/drei'
+import { Suspense, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { InteriorLayout } from '@/types/interior'
 import { M, finishMaterial, type FinishKey, type FloorKey } from '@/three/materials/materials'
@@ -9,6 +9,9 @@ import { worldBox, worldPlane } from './geometry'
 import { buildWalls, type Placed } from './walls'
 
 export const INTERIOR_ORIGIN: [number, number, number] = [2000, 0, 0]
+
+// Preload skyline backdrop so entering an apartment never suspends
+useTexture.preload('/assets/reference/backdrop-city.webp')
 
 interface Props {
   layout: InteriorLayout
@@ -45,8 +48,11 @@ export default function Interior({ layout, bathFinish, showHotspots, quality, on
       })}
 
       <DownlightDiscs layout={layout} />
+      <CeilingCove layout={layout} />
       <InteriorLights layout={layout} quality={quality} cx={cx} cz={cz} />
-      <Outdoor layout={layout} />
+      <Suspense fallback={null}>
+        <Outdoor layout={layout} />
+      </Suspense>
       {showHotspots && layout.hotspots.map((h) => (
         <Html key={h.id} position={[h.pos[0], h.pos[1], h.pos[2]]} center zIndexRange={[20, 0]} distanceFactor={undefined}>
           <button className="hotspot" onClick={() => onGoto(h.goto)} aria-label={`Go to ${h.label}`}>
@@ -168,7 +174,7 @@ function OpeningHardware({ o, H }: { o: Placed; H: number }) {
         return (
           <>
             {jambs(0, head, M.trim())}
-            <group position={[-W / 2 + 0.015, 0, closed ? 0 : 0]} rotation-y={closed ? 0 : -1.45 * swing}>
+            <group position={[-W / 2 + 0.015, 0, 0]} rotation-y={closed ? 0 : -1.52 * swing}>
               <Bx s={[lw, lh, 0.042]} p={[lw / 2, lh / 2 + 0.01, 0]} m={leafMat} />
               {!closed && [0.62, 1.45].map((y, i) => (
                 <Bx key={i} s={[lw - 0.22, i ? 0.62 : 0.7, 0.008]} p={[lw / 2, y + (i ? 0.06 : 0.04), 0.024]} m={M.trim()} />
@@ -207,9 +213,21 @@ function OpeningHardware({ o, H }: { o: Placed; H: number }) {
             <Bx s={[bar, head - sill, d]} p={[W / 2 - bar / 2, (sill + head) / 2, 0]} m={M.charcoal()} />
             <Bx s={[W, bar, d]} p={[0, head - bar / 2, 0]} m={M.charcoal()} />
             <Bx s={[W, 0.03, d]} p={[0, sill + 0.015, 0]} m={M.charcoal()} />
+            {/* open balcony slider: 2 right panels neatly stacked so the left-centre walkway is wide open */}
             <Panel x={-W / 2 + bar + pw / 2} z={-0.03} handle="r" />
-            <Panel x={W / 2 - bar - pw / 2 - 0.05} z={0.03} handle="l" />
-            <Panel x={W / 2 - bar - pw / 2 - pw * 0.55} z={-0.03} handle="l" />
+            <Panel x={W / 2 - bar - pw / 2 - 0.02} z={0.03} handle="l" />
+            <Panel x={W / 2 - bar - pw / 2 - 0.08} z={-0.03} handle="l" />
+            {/* floor-to-ceiling pleated sheer linen drapes flanking the balcony slider */}
+            {[-1, 1].map((side) => (
+              <group key={side} position={[side * (W / 2 + 0.08), (H - 0.04) / 2, interior * (t / 2 + 0.08)]}>
+                {[0, 1, 2, 3].map((fold) => (
+                  <mesh key={fold} position={[-side * fold * 0.06, 0, fold % 2 ? 0.016 : -0.016]} receiveShadow>
+                    <cylinderGeometry args={[0.034, 0.04, H - 0.06, 10]} />
+                    <meshPhysicalMaterial color="#efe9de" roughness={0.92} transparent opacity={0.82} side={THREE.DoubleSide} />
+                  </mesh>
+                ))}
+              </group>
+            ))}
           </>
         )
       })()}
@@ -240,15 +258,48 @@ function OpeningHardware({ o, H }: { o: Placed; H: number }) {
   )
 }
 
+// ───────────────────────── architectural ceiling cove (warm indirect recessed LED trough in living room)
+function CeilingCove({ layout }: { layout: InteriorLayout }) {
+  const living = layout.rooms.find((r) => r.kind === 'living')
+  if (!living) return null
+  const [x0, z0, x1, z1] = living.rect
+  const inset = 0.28
+  const w = Math.max(1, x1 - x0 - inset * 2)
+  const d = Math.max(1, z1 - z0 - inset * 2)
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
+  const y = layout.wallHeight - 0.045
+  return (
+    <group position={[cx, y, cz]}>
+      {/* dropped perimeter bulkhead frame */}
+      <Bx s={[w + 0.14, 0.08, 0.07]} p={[0, 0, -d / 2]} m={M.ceiling()} shadow={false} />
+      <Bx s={[w + 0.14, 0.08, 0.07]} p={[0, 0, d / 2]} m={M.ceiling()} shadow={false} />
+      <Bx s={[0.07, 0.08, d]} p={[-w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
+      <Bx s={[0.07, 0.08, d]} p={[w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
+      {/* warm recessed LED cove strips */}
+      <Bx s={[w - 0.06, 0.012, 0.014]} p={[0, 0.015, -d / 2 + 0.04]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[w - 0.06, 0.012, 0.014]} p={[0, 0.015, d / 2 - 0.04]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[0.014, 0.012, d - 0.06]} p={[-w / 2 + 0.04, 0.015, 0]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[0.014, 0.012, d - 0.06]} p={[w / 2 - 0.04, 0.015, 0]} m={M.ledGlow()} shadow={false} />
+    </group>
+  )
+}
+
 // ───────────────────────── light
 function DownlightDiscs({ layout }: { layout: InteriorLayout }) {
   const pts = layout.lights.filter((l) => l.pos[1] >= 2.4)
   return (
     <>
       {pts.map((l, i) => (
-        <mesh key={i} position={[l.pos[0], layout.wallHeight - 0.005, l.pos[2]]} rotation={[Math.PI / 2, 0, 0]} material={M.ledGlow()}>
-          <circleGeometry args={[0.055, 20]} />
-        </mesh>
+        <group key={i} position={[l.pos[0], layout.wallHeight - 0.004, l.pos[2]]}>
+          {/* brushed metal recessed trim bezel */}
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={M.steel()}>
+            <ringGeometry args={[0.048, 0.068, 24]} />
+          </mesh>
+          {/* glowing warm diffuser lens */}
+          <mesh position={[0, -0.002, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.ledGlow()}>
+            <circleGeometry args={[0.048, 20]} />
+          </mesh>
+        </group>
       ))}
     </>
   )
@@ -257,24 +308,54 @@ function DownlightDiscs({ layout }: { layout: InteriorLayout }) {
 function InteriorLights({ layout, quality, cx, cz }: { layout: InteriorLayout; quality: 'high' | 'low'; cx: number; cz: number }) {
   const target = useMemo(() => new THREE.Object3D(), [])
   target.position.set(cx, 0, cz)
+  const mapRes = quality === 'high' ? 2048 : 1024
+  const span = Math.max(layout.size[0], layout.size[1]) + 2
   return (
     <>
-      <hemisphereLight args={['#fff6e6', '#cdbb9a', 0.65]} />
-      <primitive object={target} />
-      {/* low sun from the facade side: gives real window light patches on the floor */}
-      <directionalLight
-        position={[cx + 6, 15, layout.size[1] + 10]}
-        target={target}
-        intensity={quality === 'high' ? 3.4 : 2.6}
-        color="#fff0d4"
-        castShadow
-        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
-        shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={10} shadow-camera-bottom={-10}
-        shadow-camera-near={1} shadow-camera-far={50}
-        shadow-bias={-0.0005} shadow-normalBias={0.04}
+      {/* dedicated balanced daylight interior IBL so oak, terrazzo, glass, mirrors, and chrome reflect naturally */}
+      <Environment resolution={256} environmentIntensity={0.62}>
+        <Lightformer form="rect" intensity={2.6} color="#e6f1fc" position={[0, 4, 14]} scale={[16, 8, 1]} />
+        <Lightformer form="rect" intensity={1.8} color="#fff0d6" position={[10, 6, 8]} scale={[12, 8, 1]} />
+        <Lightformer form="rect" intensity={1.1} color="#fff7ea" position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={[18, 18, 1]} />
+        <Lightformer form="rect" intensity={0.65} color="#bfa889" position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[18, 18, 1]} />
+      </Environment>
+      {/* baked single-frame global contact shadows grounding every sofa, table, rug, bed, plant & cabinet */}
+      <ContactShadows
+        position={[cx, 0.005, cz]}
+        opacity={0.52}
+        scale={span}
+        blur={2.1}
+        far={2.6}
+        resolution={quality === 'high' ? 512 : 256}
+        frames={1}
+        color="#2a1e14"
       />
+      <hemisphereLight args={['#f5efe6', '#9e8868', 0.48]} />
+      <primitive object={target} />
+      {/* warm natural daylight sun pouring through balcony & facade windows */}
+      <directionalLight
+        position={[cx + 5.5, 13.5, layout.size[1] + 9.5]}
+        target={target}
+        intensity={quality === 'high' ? 3.2 : 2.5}
+        color="#fff0d2"
+        castShadow
+        shadow-mapSize={[mapRes, mapRes]}
+        shadow-camera-left={-9.5} shadow-camera-right={9.5} shadow-camera-top={9.5} shadow-camera-bottom={-9.5}
+        shadow-camera-near={1} shadow-camera-far={48}
+        shadow-bias={-0.00035} shadow-normalBias={0.03}
+      />
+      {/* subtle cool sky bounce from balcony */}
+      <directionalLight position={[cx - 4, 5, layout.size[1] + 6]} intensity={0.42} color="#cce0f5" />
+      {/* warm diffused ceiling downlights lowered slightly off the ceiling plane to avoid harsh white ceiling hotspots */}
       {layout.lights.map((l, i) => (
-        <pointLight key={i} position={l.pos} intensity={l.intensity * 0.55} distance={(l.distance ?? 6) + 1} decay={1.6} color={l.color ?? '#ffe6c2'} />
+        <pointLight
+          key={i}
+          position={[l.pos[0], Math.min(l.pos[1], 2.28), l.pos[2]]}
+          intensity={l.intensity * 0.42}
+          distance={(l.distance ?? 6) + 2}
+          decay={1.8}
+          color={l.color ?? '#ffe2b8'}
+        />
       ))}
     </>
   )

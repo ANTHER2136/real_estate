@@ -58,6 +58,8 @@ export interface Amenity {
   /** Where in the building it lives, shown on the amenities slide. */
   level: string
   glyph: string
+  /** Optional asset-manifest id for an architectural render of this amenity. */
+  assetId?: string
 }
 
 export interface NearbyPlace {

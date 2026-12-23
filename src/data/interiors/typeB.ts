@@ -40,7 +40,7 @@ export const typeB: InteriorLayout = {
     // —— interior
     { id: 'part-bed', from: [3.6, 1.6], to: [3.6, 6.2], thickness: 0.15, finish: ['paint', 'paint'], openings: [{ kind: 'door', at: 1.1, width: 0.85, head: 2.1, swing: -1 }] },
     { id: 'pier', from: [5.6, 0], to: [5.6, 2.0], thickness: 0.15, finish: ['paint', 'paint'] },
-    { id: 'part-bath', from: [8.6, 0], to: [8.6, 3.7], thickness: 0.15, finish: ['paint', 'tile-beige'], openings: [{ kind: 'door', at: 2.75, width: 0.8, head: 2.1 }] },
+    { id: 'part-bath', from: [8.6, 0], to: [8.6, 3.7], thickness: 0.15, finish: ['paint', 'tile-beige'], openings: [{ kind: 'door', at: 2.75, width: 0.85, head: 2.1, swing: 1 }] },
     // —— balcony rail (glass + charcoal frame)
     { id: 'rail-s', from: [3.6, 8.6], to: [7.6, 8.6], thickness: 0.06, railing: true, height: 1.05 },
     { id: 'rail-w', from: [3.6, 7.0], to: [3.6, 8.6], thickness: 0.06, railing: true, height: 1.05 },
@@ -50,11 +50,11 @@ export const typeB: InteriorLayout = {
     // ——— Living
     { id: 'rug-l', type: 'Rug', pos: [6.15, 4.95], props: { w: 2.0, d: 2.7, color: '#b9a583' } },
     { id: 'sofa', type: 'Sofa', pos: [8.01, 5.4], rot: -Math.PI / 2, props: { length: 2.9, chaise: 'left', chaiseLen: 1.55, color: '#d9d0c1' }, blocks: [2.9, 0.95] },
-    { id: 'chaise-block', type: 'Nothing', pos: [7.25, 4.1], blocks: [1.5, 1.0] },
+    { id: 'chaise-block', type: 'Nothing', pos: [7.28, 4.25], blocks: [1.45, 0.85] },
     { id: 'coffee', type: 'CoffeeTable', pos: [6.0, 5.0], props: { r: 0.46 }, blocks: [0.9, 0.9] },
     { id: 'tv', type: 'TVWall', pos: [3.88, 4.55], rot: Math.PI / 2, props: { w: 1.75 }, blocks: [1.75, 0.45] },
     { id: 'fig', type: 'Plant', pos: [4.05, 6.3], props: { kind: 'fiddle', h: 1.75, pot: '#e2d9ca' }, blocks: [0.5, 0.5] },
-    { id: 'monstera', type: 'Plant', pos: [4.12, 3.2], props: { kind: 'monstera', h: 1.05, pot: '#d6cdbf', stand: true }, blocks: [0.45, 0.45] },
+    { id: 'monstera', type: 'Plant', pos: [4.05, 3.85], props: { kind: 'monstera', h: 1.05, pot: '#d6cdbf', stand: true }, blocks: [0.4, 0.4] },
     { id: 'floor-lamp', type: 'FloorLamp', pos: [8.2, 6.75] },
     { id: 'frame-l', type: 'Frame', pos: [8.47, 3.95], rot: -Math.PI / 2, props: { w: 0.55, h: 0.75, y: 1.5, art: 'warm' } },
     { id: 'pend-1', type: 'Pendant', pos: [6.95, 2.9], props: { drop: 0.85 } },
@@ -68,8 +68,8 @@ export const typeB: InteriorLayout = {
     { id: 'k-back', type: 'KitchenRun', pos: [6.4, 0.115], props: { items: [['cab', 0.5], ['oven', 0.6], ['cab', 0.4], ['sink', 0.585]], uppers: [['cab', 0.5], ['hood', 0.6], ['cab', 0.4], ['cab', 0.585]] }, blocks: [2.085, 0.6] },
     { id: 'k-ret', type: 'KitchenRun', pos: [8.485, 0.715], rot: -Math.PI / 2, props: { items: [['cab', 0.6], ['cab', 0.585]], uppers: [['cab', 0.6], ['cab', 0.585]], upperDepth: 0.33 }, blocks: [1.185, 0.6] },
     { id: 'k-pen', type: 'Peninsula', pos: [6.4, 1.9], props: { len: 2.085 }, blocks: [2.085, 0.9] },
-    { id: 'stool-1', type: 'Stool', pos: [6.95, 3.0], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.4, 0.4] },
-    { id: 'stool-2', type: 'Stool', pos: [7.7, 3.0], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.4, 0.4] },
+    { id: 'stool-1', type: 'Stool', pos: [6.95, 2.86], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.38, 0.38] },
+    { id: 'stool-2', type: 'Stool', pos: [7.7, 2.86], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.38, 0.38] },
     { id: 'k-decor', type: 'KitchenDecor', pos: [6.4, 0.115], props: { pen: [1.5, 2.23] } },
     // ——— Bedroom
     { id: 'rug-b', type: 'Rug', pos: [1.95, 4.0], props: { w: 2.3, d: 2.7, color: '#c6b9a0' } },
@@ -109,9 +109,9 @@ export const typeB: InteriorLayout = {
   stations: [
     { id: 's-hall', roomId: 'hall', label: 'Entry Foyer', pos: [4.6, 0.95], look: [5.6, 4.6], caption: 'You arrive into a foyer that opens straight onto the living space.' },
     { id: 's-living', roomId: 'living', label: 'Living & Dining', pos: [7.1, 6.0], look: [4.2, 4.2], caption: 'Cream corner sofa, oak TV wall and a slider that lets the balcony in.' },
-    { id: 's-kitchen', roomId: 'kitchen', label: 'Kitchen', pos: [7.25, 4.5], look: [7.2, 0.4], caption: 'Graphite and oak U-kitchen with a breakfast peninsula for two.' },
-    { id: 's-bedroom', roomId: 'bedroom', label: 'Master Bedroom', pos: [3.0, 5.7], look: [0.3, 3.4], caption: 'Window-lit bedroom with a dressing desk and a sliding wardrobe.' },
-    { id: 's-bath', roomId: 'bathroom', label: 'Bathroom', pos: [9.05, 3.25], look: [10.6, 1.6], caption: 'Terrazzo walk-in shower, floating vanity and a backlit mirror.' },
+    { id: 's-kitchen', roomId: 'kitchen', label: 'Kitchen', pos: [5.95, 3.35], look: [7.45, 1.1], caption: 'Graphite and oak U-kitchen with a breakfast peninsula for two.' },
+    { id: 's-bedroom', roomId: 'bedroom', label: 'Master Bedroom', pos: [2.95, 5.25], look: [0.7, 3.6], caption: 'Window-lit bedroom with a dressing desk and a sliding wardrobe.' },
+    { id: 's-bath', roomId: 'bathroom', label: 'Bathroom', pos: [9.45, 2.7], look: [10.45, 1.3], caption: 'Terrazzo walk-in shower, floating vanity and a backlit mirror.' },
     { id: 's-balcony', roomId: 'balcony', label: 'Balcony', pos: [5.6, 7.35], look: [5.6, 9.6], caption: 'A deck for morning coffee with the city beyond the glass.' },
   ],
   hotspots: [

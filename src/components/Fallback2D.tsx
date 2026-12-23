@@ -24,7 +24,12 @@ export default function Fallback2D({ reason }: { reason: string }) {
         <div className="mt-3 flex gap-2">{p.apartmentTypes.map((x) => <button key={x.id} onClick={() => setId(x.id)} className={`border px-3 py-1.5 text-xs ${x.id === id ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] text-[#1b1510]' : 'border-white/20'}`}>{x.name}</button>)}</div>
         {plan && <img src={plan.optimised} alt={`${t.name} floor plan`} className="mt-4 w-full border border-white/10" />}
         <p className="mt-3 text-sm text-white/65">Carpet area (provisional): {formatArea(computeCarpetSqm(getInterior(t.interiorId)), unit)}</p>
-        <div className="mt-8 flex gap-3"><button className="btn btn-primary" onClick={() => open('enquiry', { intent: 'enquiry' })}>Enquire</button></div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button className="btn btn-primary" onClick={() => open('enquiry', { intent: 'enquiry' })}>Enquire</button>
+          <button className="btn" onClick={() => open('gallery')}>View all renders</button>
+          <button className="btn" onClick={() => open('amenities')}>Amenities</button>
+          <button className="btn" onClick={() => open('location')}>Location</button>
+        </div>
       </div>
     </div>
   )

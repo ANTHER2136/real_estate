@@ -128,6 +128,7 @@ export const ddsrHeights: PropertyConfig = {
   ],
   location: {
     lat: 19.033, lng: 73.0297,
+    mapEmbedUrl: 'https://www.openstreetmap.org/export/embed.html?bbox=73.0147%2C19.0230%2C73.0447%2C19.0430&layer=mapnik&marker=19.033%2C73.0297',
     nearby: [
       { name: 'Railway station', category: 'transit', distanceKm: 1.2 },
       { name: 'Reputed school', category: 'education', distanceKm: 0.8 },

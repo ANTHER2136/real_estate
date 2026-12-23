@@ -4,16 +4,20 @@ import { defaultProject } from '@/data/projects'
 import { getInterior } from '@/data/interiors'
 
 export type Stage = 'hero' | 'building' | 'floor' | 'entering' | 'interior' | 'exiting'
-export type Panel = 'none' | 'specs' | 'amenities' | 'location' | 'enquiry'
+export type Panel = 'none' | 'specs' | 'amenities' | 'location' | 'enquiry' | 'gallery'
+export type ViewMode = 'cinema' | '3d'
+export type InteriorMode = 'pano' | '3d'
 export type WalkMode = 'guided' | 'free' | 'scroll'
 export type TimeOfDay = 'dusk' | 'day'
 export type CamMode = 'orbit' | 'flying' | 'walk'
+export type CameraPreset = 'hero' | 'aerial' | 'street' | 'crown' | 'rear'
 
 interface CameraSnapshot { mode: CamMode; position: [number, number, number]; target: [number, number, number] }
 export interface EnquiryPrefill { apartmentId?: string; floor?: number; intent?: 'enquiry' | 'visit' | 'callback' | 'brochure' }
 
 interface AppState {
   project: PropertyConfig
+  viewMode: ViewMode
   stage: Stage
   selectedFloor: number | null
   hoveredFloor: number | null
@@ -30,11 +34,16 @@ interface AppState {
   reducedMotion: boolean
 
   walkMode: WalkMode
+  interiorMode: InteriorMode
   stationId: string | null
+  stationSeq: number
   roomId: string | null
   guidedPlaying: boolean
   showReference: boolean
+  showBuildingRef: boolean
   camera: CameraSnapshot
+  cameraPreset: CameraPreset
+  cameraPresetSeq: number
   /** Incremented to cancel in-flight camera tweens. */
   cameraToken: number
   fade: number // 0..1 full-screen fade (apartment entry/exit)
@@ -51,6 +60,7 @@ interface AppState {
   openPanel: (p: Panel, prefill?: EnquiryPrefill) => void
   closePanel: () => void
   setWalkMode: (m: WalkMode) => void
+  setCameraPreset: (preset: CameraPreset) => void
   goStation: (id: string) => void
   stepStation: (d: 1 | -1) => void
   bumpCamera: () => number
@@ -61,6 +71,7 @@ export const exitTarget: { to: 'floor' | 'building' } = { to: 'floor' }
 
 export const useAppStore = create<AppState>((set, get) => ({
   project: defaultProject,
+  viewMode: '3d',
   stage: 'hero',
   selectedFloor: null,
   hoveredFloor: null,
@@ -75,11 +86,16 @@ export const useAppStore = create<AppState>((set, get) => ({
   webgl: true,
   reducedMotion: typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   walkMode: 'guided',
+  interiorMode: 'pano',
   stationId: null,
+  stationSeq: 0,
   roomId: null,
   guidedPlaying: false,
   showReference: false,
+  showBuildingRef: false,
   camera: { mode: 'orbit', position: [0, 0, 0], target: [0, 0, 0] },
+  cameraPreset: 'hero',
+  cameraPresetSeq: 0,
   cameraToken: 0,
   fade: 0,
   joystick: { x: 0, y: 0 },
@@ -124,6 +140,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   closePanel: () => set({ panel: 'none' }),
 
   setWalkMode: (m) => set({ walkMode: m, guidedPlaying: false }),
+  setCameraPreset: (preset) => set({ cameraPreset: preset, cameraPresetSeq: get().cameraPresetSeq + 1, stage: 'building', selectedFloor: null, selectedApartmentId: null }),
 
   goStation: (id) => {
     const { selectedApartmentId, project } = get()
@@ -131,7 +148,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
     if (!type) return
     const st = getInterior(type.interiorId).stations.find((s) => s.id === id)
-    if (st) set({ stationId: id, roomId: st.roomId })
+    if (st) set({ stationId: id, stationSeq: get().stationSeq + 1, roomId: st.roomId })
   },
 
   stepStation: (d) => {
@@ -142,7 +159,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const stations = getInterior(type.interiorId).stations
     const idx = stations.findIndex((s) => s.id === stationId)
     const next = stations[(idx + d + stations.length) % stations.length]
-    set({ stationId: next.id, roomId: next.roomId })
+    set({ stationId: next.id, stationSeq: get().stationSeq + 1, roomId: next.roomId })
   },
 }))
 

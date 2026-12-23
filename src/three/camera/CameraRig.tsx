@@ -5,13 +5,24 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { getInterior } from '@/data/interiors'
-import { exitTarget, useAppStore, type Stage } from '@/store/useAppStore'
+import { exitTarget, useAppStore, type CameraPreset, type Stage } from '@/store/useAppStore'
 import { apartmentFacadeAnchor } from '@/three/building/massing'
 import { flyTo, killFlight, type V3 } from './transitions'
 import { walk } from './walkApi'
 
-const HERO: { pos: V3; target: V3; fov: number } = { pos: [34, 30, 104], target: [0, 30, 0], fov: 34 }
-const OVERVIEW: { pos: V3; target: V3; fov: number } = { pos: [44, 30, 96], target: [0, 28, 0], fov: 38 }
+const HERO: { pos: V3; target: V3; fov: number } = { pos: [26, 15, 88], target: [0, 29, 0], fov: 35 }
+const OVERVIEW: { pos: V3; target: V3; fov: number } = { pos: [36, 19, 92], target: [0, 28, 0], fov: 37 }
+
+const PRESETS: Record<CameraPreset, { pos: V3; target: V3; fov: number }> = {
+  hero: OVERVIEW,
+  aerial: { pos: [62, 74, 78], target: [0, 24, 0], fov: 38 },
+  street: { pos: [30, 8.5, 84], target: [0, 27, 0], fov: 42 },
+  crown: { pos: [26, 60, 48], target: [0, 52, 0], fov: 34 },
+  rear: { pos: [-38, 26, -86], target: [0, 28, 0], fov: 37 },
+}
+
+// Keep transitions bound to wall-clock time so slow frames never stretch a 1s transition into 10s+
+gsap.ticker.lagSmoothing(0)
 
 const fadeTo = (t: gsap.core.Timeline, from: number, to: number, duration: number, delay = 0) => {
   const o = { f: from }
@@ -29,6 +40,24 @@ export default function CameraRig() {
   const stage = useAppStore((s) => s.stage)
   const selectedFloor = useAppStore((s) => s.selectedFloor)
   const selectedApt = useAppStore((s) => s.selectedApartmentId)
+  const cameraPreset = useAppStore((s) => s.cameraPreset)
+  const cameraPresetSeq = useAppStore((s) => s.cameraPresetSeq)
+
+  // Fly smoothly to user-selected exterior camera views (Hero, Aerial, Street, Crown, Rear)
+  useEffect(() => {
+    if (cameraPresetSeq === 0 || stage !== 'building') return
+    const c = controls.current
+    if (!c) return
+    const to = PRESETS[cameraPreset] ?? OVERVIEW
+    enable(false)
+    flyTo(cam, c, to, {
+      duration: 1.65,
+      arc: 3,
+      reduced: useAppStore.getState().reducedMotion,
+      onComplete: () => { enable(true); snap('orbit') },
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraPreset, cameraPresetSeq])
 
   const snap = (mode: 'orbit' | 'flying') => {
     const c = controls.current
@@ -50,7 +79,16 @@ export default function CameraRig() {
     const reduced = st.reducedMotion
     const from = prevStage.current
     prevStage.current = stage
-    if (stage === 'interior') { enable(false); return }
+    if (stage === 'interior') {
+      killFlight()
+      enable(false)
+      if (st.fade > 0 && !seq.current?.isActive()) {
+        const t = gsap.timeline()
+        seq.current = t
+        fadeTo(t, st.fade, 0, reduced ? 0.01 : 0.35)
+      }
+      return
+    }
     if (!c) return
     if (from !== 'exiting' && from !== 'entering') seq.current?.kill()
 
@@ -100,24 +138,22 @@ export default function CameraRig() {
       const a = apartmentFacadeAnchor(apt, layout)
       const L: V3 = [a.look[0], floor.elevation + 1.6, a.look[2]]
       const n = a.normal
-      const far: V3 = [L[0] + n[0] * 20, L[1] + 3, L[2] + n[1] * 20]
-      const near: V3 = [L[0] + n[0] * 3.4, L[1] + 0.15, L[2] + n[1] * 3.4]
+      const near: V3 = [L[0] + n[0] * 4.5, L[1] + 0.3, L[2] + n[1] * 4.5]
       const into: V3 = [L[0] - n[0] * 3, L[1], L[2] - n[1] * 3]
       enable(false)
+      seq.current?.kill()
       const t = gsap.timeline()
       seq.current = t
       st.set({ fade: 0 })
-      t.call(() => { flyTo(cam, c, { pos: far, target: L, fov: 40 }, { duration: 1.9, arc: 2, reduced }) })
-      t.to({}, { duration: reduced ? 0.01 : 2.0 })
-      t.call(() => { flyTo(cam, c, { pos: near, target: into, fov: 52 }, { duration: 1.6, ease: 'power2.inOut', reduced }) })
-      t.to({}, { duration: reduced ? 0.01 : 1.15 })
-      fadeTo(t, 0, 1, reduced ? 0.01 : 0.5)
+      t.call(() => { flyTo(cam, c, { pos: near, target: into, fov: 50 }, { duration: 0.8, arc: 1.2, ease: 'power2.inOut', reduced }) })
+      t.to({}, { duration: reduced ? 0.01 : 0.45 })
+      fadeTo(t, 0, 1, reduced ? 0.01 : 0.28)
       t.call(() => {
         const s = useAppStore.getState()
         const first = layout.stations[0]
         s.set({ stage: 'interior', walkMode: 'guided', stationId: first.id, roomId: first.roomId })
       })
-      fadeTo(t, 1, 0, reduced ? 0.01 : 0.9, 0.25)
+      fadeTo(t, 1, 0, reduced ? 0.01 : 0.38, 0.05)
       return
     }
 
@@ -132,9 +168,10 @@ export default function CameraRig() {
       const n = a.normal
       const near: V3 = [L[0] + n[0] * 3.4, L[1] + 0.15, L[2] + n[1] * 3.4]
       walk.api?.stop()
+      seq.current?.kill()
       const t = gsap.timeline()
       seq.current = t
-      fadeTo(t, st.fade, 1, reduced ? 0.01 : 0.55)
+      fadeTo(t, st.fade, 1, reduced ? 0.01 : 0.25)
       t.call(() => {
         cam.position.set(...near); cam.fov = 52; cam.updateProjectionMatrix()
         if (controls.current) { controls.current.target.set(L[0] - n[0] * 3, L[1], L[2] - n[1] * 3); controls.current.update() }
@@ -142,7 +179,7 @@ export default function CameraRig() {
         if (exitTarget.to === 'building') s.set({ stage: 'building', selectedFloor: null, selectedApartmentId: null })
         else s.set({ stage: 'floor' })
       })
-      fadeTo(t, 1, 0, reduced ? 0.01 : 0.8, 0.15)
+      fadeTo(t, 1, 0, reduced ? 0.01 : 0.35, 0.05)
     }
   }, [stage, selectedFloor, selectedApt, cam])
 

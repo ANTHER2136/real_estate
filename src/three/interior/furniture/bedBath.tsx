@@ -52,14 +52,12 @@ export function Nightstand(p: FurnitureProps) {
           <Cyl r={0.006} h={0.3} p={[0.08, 0.38, 0]} rot={[0, 0, 1.1]} m={M.brass()} seg={6} />
           <Cyl r={0.02} rb={0.06} h={0.12} p={[0.19, 0.42, 0]} rot={[0, 0, 1.9]} m={M.brass()} />
           <Sph r={0.02} p={[0.17, 0.38, 0]} m={M.ledGlow()} shadow={false} />
-          <pointLight position={[0.17, 0.35, 0]} intensity={1.4} distance={3} color="#ffd29a" />
         </G>
       ) : (
         <G p={[0, 0.48, 0]}>
           <Sph r={0.08} p={[0, 0.1, 0]} s={[1, 1.25, 1]} m={M.ceramic()} />
           <Cyl r={0.13} rb={0.16} h={0.2} p={[0, 0.34, 0]} m={M.solid('#f0e6d2', 0.9)} open />
-          <Cyl r={0.12} rb={0.15} h={0.19} p={[0, 0.34, 0]} m={new THREE.MeshBasicMaterial({ color: '#ffe3b0', transparent: true, opacity: 0.55, side: THREE.BackSide })} shadow={false} />
-          <pointLight position={[0, 0.34, 0]} intensity={1.4} distance={3.2} color="#ffd9a3" />
+          <Cyl r={0.12} rb={0.15} h={0.19} p={[0, 0.34, 0]} m={M.ledGlow()} shadow={false} />
         </G>
       )}
       <Bx s={[0.2, 0.025, 0.16]} p={[-0.1, 0.495, 0.1]} m={M.solid('#cfc6b6', 0.8)} />
@@ -263,7 +261,6 @@ export function LEDMirror(p: FurnitureProps) {
     <G p={[0, y + h / 2, 0]}>
       <Bx s={[w + 0.05, h + 0.05, 0.02]} p={[0, 0, 0.012]} m={M.ledGlow()} round={0.05} shadow={false} />
       <Bx s={[w, h, 0.012]} p={[0, 0, 0.026]} m={M.mirror()} round={0.04} shadow={false} />
-      <pointLight position={[0, 0, 0.35]} intensity={1.6} distance={2.6} color="#fff0d8" />
     </G>
   )
 }

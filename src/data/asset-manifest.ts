@@ -4,7 +4,7 @@
  * copies in public/assets/reference (see scripts/optimize-images.mjs).
  */
 
-export type AssetCategory = 'exterior' | 'floor-plan' | 'living' | 'kitchen' | 'bedroom' | 'bathroom' | 'balcony'
+export type AssetCategory = 'exterior' | 'floor-plan' | 'living' | 'kitchen' | 'bedroom' | 'bathroom' | 'balcony' | 'foyer' | 'amenity'
 
 export interface ManifestAsset {
   id: string
