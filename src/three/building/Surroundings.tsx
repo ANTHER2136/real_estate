@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useAppStore } from '@/store/useAppStore'
 import { M } from '@/three/materials/materials'
-import { glow } from '@/three/materials/textures'
+import { facadePlaster, facadeWindowAtlas, glow, plasterBump } from '@/three/materials/textures'
 import { Acc } from './floorGeometry'
 
 const rnd = (seed: number) => {
@@ -245,6 +245,485 @@ function MovingTraffic({ hd, dusk, lampGlow }: { hd: number; dusk: boolean; lamp
   )
 }
 
+interface PedestrianDef {
+  id: string
+  z: number
+  yBase: number
+  startX: number
+  minX: number
+  maxX: number
+  dir: 1 | -1
+  speed: number
+  scale: number
+  topColor: string
+  bottomColor: string
+  skinColor: string
+  phaseOffset: number
+}
+
+/** Articulated pedestrians strolling continuously along the podium promenade and sidewalk. */
+function WalkingPedestrians({ hd }: { hd: number }) {
+  const people = useMemo<PedestrianDef[]>(() => [
+    // Sidewalk promenade (outer walkway beside the avenue)
+    { id: 'p1', z: hd + 9.9, yBase: 0.18, startX: -14, minX: -48, maxX: 48, dir: 1,  speed: 1.32, scale: 1.0,  topColor: '#e6dfd3', bottomColor: '#2d3b4e', skinColor: '#c6936c', phaseOffset: 0.0 },
+    { id: 'p2', z: hd + 10.25, yBase: 0.18, startX: -12.9, minX: -48, maxX: 48, dir: 1, speed: 1.32, scale: 0.94, topColor: '#b56348', bottomColor: '#252629', skinColor: '#ba845d', phaseOffset: 1.4 },
+    { id: 'p3', z: hd + 9.85, yBase: 0.18, startX: 18, minX: -48, maxX: 48, dir: -1, speed: 1.24, scale: 0.98, topColor: '#2f4556', bottomColor: '#c9bfa8', skinColor: '#b57e58', phaseOffset: 2.6 },
+    // Parent & child strolling together near right gate (echoing ddsr-heights.webp)
+    { id: 'p4', z: hd + 10.1, yBase: 0.18, startX: 30, minX: -48, maxX: 48, dir: -1, speed: 1.15, scale: 0.95, topColor: '#d9c8ae', bottomColor: '#222428', skinColor: '#c4906a', phaseOffset: 0.8 },
+    { id: 'p5', z: hd + 9.65, yBase: 0.18, startX: 29.1, minX: -48, maxX: 48, dir: -1, speed: 1.15, scale: 0.66, topColor: '#d45a46', bottomColor: '#31445c', skinColor: '#c6936c', phaseOffset: 2.1 },
+    // Podium forecourt shoppers walking past the commercial storefronts
+    { id: 'p6', z: hd + 7.1, yBase: 0.12, startX: -22, minX: -32, maxX: 28, dir: 1,  speed: 1.18, scale: 1.02, topColor: '#3c4a3e', bottomColor: '#26282b', skinColor: '#b9835c', phaseOffset: 3.1 },
+    { id: 'p7', z: hd + 6.65, yBase: 0.12, startX: 8,  minX: -32, maxX: 28, dir: -1, speed: 1.28, scale: 0.92, topColor: '#c9a66b', bottomColor: '#2d3138', skinColor: '#c89670', phaseOffset: 4.2 },
+    { id: 'p8', z: hd + 7.35, yBase: 0.12, startX: -4, minX: -32, maxX: 28, dir: 1,  speed: 1.22, scale: 0.97, topColor: '#f0ece4', bottomColor: '#3a342e', skinColor: '#b27a54', phaseOffset: 5.0 },
+    { id: 'p9', z: hd + 6.85, yBase: 0.12, startX: 21, minX: -32, maxX: 28, dir: -1, speed: 1.12, scale: 0.93, topColor: '#6d4c5c', bottomColor: '#242528', skinColor: '#c28d66', phaseOffset: 1.9 },
+    { id: 'p10', z: hd + 10.0, yBase: 0.18, startX: -36, minX: -48, maxX: 48, dir: 1, speed: 1.42, scale: 1.03, topColor: '#4c5f73', bottomColor: '#252629', skinColor: '#ba845d', phaseOffset: 3.8 },
+  ], [hd])
+
+  const groupRefs = useRef<(THREE.Group | null)[]>([])
+  const leftLegRefs = useRef<(THREE.Group | null)[]>([])
+  const rightLegRefs = useRef<(THREE.Group | null)[]>([])
+  const leftArmRefs = useRef<(THREE.Group | null)[]>([])
+  const rightArmRefs = useRef<(THREE.Group | null)[]>([])
+  const state = useRef(people.map((p) => ({ x: p.startX, dir: p.dir, phase: p.phaseOffset })))
+
+  useFrame((_, dtRaw) => {
+    const s = useAppStore.getState()
+    if (s.stage === 'interior' || s.reducedMotion) return
+    const dt = Math.min(dtRaw, 0.05)
+    for (let i = 0; i < people.length; i++) {
+      const p = people[i]
+      const st = state.current[i]
+      st.x += st.dir * p.speed * dt
+      if (st.x > p.maxX) { st.x = p.maxX; st.dir = -1 }
+      else if (st.x < p.minX) { st.x = p.minX; st.dir = 1 }
+      st.phase += p.speed * dt * 4.6
+
+      const swing = Math.sin(st.phase) * 0.48
+      const g = groupRefs.current[i]
+      if (g) {
+        g.position.x = st.x
+        g.position.y = p.yBase + Math.abs(Math.sin(st.phase)) * 0.032 * p.scale
+        g.rotation.y = st.dir === 1 ? Math.PI / 2 : -Math.PI / 2
+      }
+      const ll = leftLegRefs.current[i], rl = rightLegRefs.current[i]
+      const la = leftArmRefs.current[i], ra = rightArmRefs.current[i]
+      if (ll) ll.rotation.x = swing
+      if (rl) rl.rotation.x = -swing
+      if (la) la.rotation.x = -swing * 0.72
+      if (ra) ra.rotation.x = swing * 0.72
+    }
+  })
+
+  return (
+    <group>
+      {people.map((p, i) => (
+        <group
+          key={p.id}
+          ref={(el) => { groupRefs.current[i] = el }}
+          position={[p.startX, p.yBase, p.z]}
+          rotation-y={p.dir === 1 ? Math.PI / 2 : -Math.PI / 2}
+          scale={p.scale}
+        >
+          {/* head + dark hair cap */}
+          <mesh position={[0, 1.56, 0]} castShadow>
+            <sphereGeometry args={[0.105, 12, 10]} />
+            <meshStandardMaterial color={p.skinColor} roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 1.61, -0.02]}>
+            <sphereGeometry args={[0.108, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+            <meshStandardMaterial color="#1c1917" roughness={0.85} />
+          </mesh>
+          {/* torso */}
+          <mesh position={[0, 1.15, 0]} castShadow>
+            <boxGeometry args={[0.34, 0.54, 0.18]} />
+            <meshStandardMaterial color={p.topColor} roughness={0.85} />
+          </mesh>
+          {/* left & right arms (pivoted at shoulders) */}
+          <group ref={(el) => { leftArmRefs.current[i] = el }} position={[-0.21, 1.37, 0]}>
+            <mesh position={[0, -0.24, 0]} castShadow>
+              <boxGeometry args={[0.09, 0.48, 0.09]} />
+              <meshStandardMaterial color={p.topColor} roughness={0.85} />
+            </mesh>
+          </group>
+          <group ref={(el) => { rightArmRefs.current[i] = el }} position={[0.21, 1.37, 0]}>
+            <mesh position={[0, -0.24, 0]} castShadow>
+              <boxGeometry args={[0.09, 0.48, 0.09]} />
+              <meshStandardMaterial color={p.topColor} roughness={0.85} />
+            </mesh>
+          </group>
+          {/* left & right legs (pivoted at hips) */}
+          <group ref={(el) => { leftLegRefs.current[i] = el }} position={[-0.09, 0.86, 0]}>
+            <mesh position={[0, -0.43, 0]} castShadow>
+              <boxGeometry args={[0.12, 0.86, 0.13]} />
+              <meshStandardMaterial color={p.bottomColor} roughness={0.88} />
+            </mesh>
+          </group>
+          <group ref={(el) => { rightLegRefs.current[i] = el }} position={[0.09, 0.86, 0]}>
+            <mesh position={[0, -0.43, 0]} castShadow>
+              <boxGeometry args={[0.12, 0.86, 0.13]} />
+              <meshStandardMaterial color={p.bottomColor} roughness={0.88} />
+            </mesh>
+          </group>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+interface BirdDef {
+  id: string
+  cx: number
+  cz: number
+  rx: number
+  rz: number
+  baseY: number
+  bobAmp: number
+  speed: number
+  dir: 1 | -1
+  phase: number
+  flapFreq: number
+  scale: number
+}
+
+/** Graceful flocks of soaring & flapping birds circling high around the tower and twilight sky. */
+function FlyingBirds() {
+  const birds = useMemo<BirdDef[]>(() => {
+    const R = rnd(509)
+    const out: BirdDef[] = []
+    // Flock A: 6 birds circling high near the terracotta crowns
+    for (let i = 0; i < 6; i++) {
+      out.push({
+        id: `fa-${i}`,
+        cx: -4 + (R() - 0.5) * 8,
+        cz: 4 + (R() - 0.5) * 8,
+        rx: 34 + i * 2.8 + R() * 4,
+        rz: 26 + i * 2.4 + R() * 4,
+        baseY: 50 + (R() - 0.5) * 14,
+        bobAmp: 1.4 + R() * 1.2,
+        speed: 0.2 + R() * 0.05,
+        dir: 1,
+        phase: i * 0.24 + R() * 0.15,
+        flapFreq: 6.2 + R() * 1.4,
+        scale: 0.9 + R() * 0.35,
+      })
+    }
+    // Flock B: 5 birds sweeping across mid-height in front of the facade
+    for (let i = 0; i < 5; i++) {
+      out.push({
+        id: `fb-${i}`,
+        cx: 12 + (R() - 0.5) * 10,
+        cz: 18 + (R() - 0.5) * 8,
+        rx: 42 + i * 3.2 + R() * 5,
+        rz: 22 + i * 2.0 + R() * 4,
+        baseY: 32 + (R() - 0.5) * 10,
+        bobAmp: 1.1 + R() * 0.9,
+        speed: 0.18 + R() * 0.04,
+        dir: -1,
+        phase: 2.4 + i * 0.22 + R() * 0.15,
+        flapFreq: 5.8 + R() * 1.3,
+        scale: 0.85 + R() * 0.3,
+      })
+    }
+    // Flock C: 4 wide soaring silhouettes against the horizon sky
+    for (let i = 0; i < 4; i++) {
+      out.push({
+        id: `fc-${i}`,
+        cx: -14 + (R() - 0.5) * 12,
+        cz: -8 + (R() - 0.5) * 10,
+        rx: 56 + i * 4,
+        rz: 40 + i * 3,
+        baseY: 64 + (R() - 0.5) * 12,
+        bobAmp: 1.8 + R() * 1.0,
+        speed: 0.15 + R() * 0.03,
+        dir: 1,
+        phase: 4.1 + i * 0.3,
+        flapFreq: 5.2 + R() * 1.1,
+        scale: 1.05 + R() * 0.35,
+      })
+    }
+    return out
+  }, [])
+
+  const wingGeo = useMemo(() => {
+    const s = new THREE.Shape()
+    // sleek swept bird wing extending along +X from shoulder (x=0)
+    s.moveTo(0, 0.14)
+    s.quadraticCurveTo(0.32, 0.18, 0.72, -0.06)
+    s.quadraticCurveTo(0.38, -0.14, 0, -0.1)
+    s.closePath()
+    const g = new THREE.ShapeGeometry(s, 6)
+    g.rotateX(-Math.PI / 2)
+    return g
+  }, [])
+
+  const bodyMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2b2d33', roughness: 0.75 }), [])
+  const wingMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#23262c', roughness: 0.72, side: THREE.DoubleSide }), [])
+
+  const birdRefs = useRef<(THREE.Group | null)[]>([])
+  const leftWingRefs = useRef<(THREE.Mesh | null)[]>([])
+  const rightWingRefs = useRef<(THREE.Mesh | null)[]>([])
+  const timeRef = useRef(0)
+
+  useFrame((_, dtRaw) => {
+    const s = useAppStore.getState()
+    if (s.stage === 'interior' || s.reducedMotion) return
+    timeRef.current += Math.min(dtRaw, 0.05)
+    const t = timeRef.current
+
+    for (let i = 0; i < birds.length; i++) {
+      const b = birds[i]
+      const ang = b.phase + b.dir * b.speed * t
+      const x = b.cx + Math.cos(ang) * b.rx
+      const z = b.cz + Math.sin(ang) * b.rz
+      const y = b.baseY + Math.sin(ang * 2 + b.phase) * b.bobAmp
+      // tangent velocity vector for heading
+      const vx = -Math.sin(ang) * b.rx * b.dir
+      const vz = Math.cos(ang) * b.rz * b.dir
+      const yaw = Math.atan2(vx, vz)
+
+      const g = birdRefs.current[i]
+      if (g) {
+        g.position.set(x, y, z)
+        g.rotation.set(0, yaw, -b.dir * 0.22)
+      }
+
+      // Natural flap-and-glide rhythm: smooth wingbeats alternating with brief soaring glides
+      const glideMask = Math.max(0.18, Math.sin(t * 0.75 + b.phase * 2.3) * 0.55 + 0.55)
+      const flap = Math.sin(t * b.flapFreq + b.phase * 5.0) * 0.62 * glideMask
+      const lw = leftWingRefs.current[i], rw = rightWingRefs.current[i]
+      if (lw) lw.rotation.z = -flap
+      if (rw) rw.rotation.z = flap
+    }
+  })
+
+  return (
+    <group>
+      {birds.map((b, i) => (
+        <group
+          key={b.id}
+          ref={(el) => { birdRefs.current[i] = el }}
+          position={[b.cx + Math.cos(b.phase) * b.rx, b.baseY, b.cz + Math.sin(b.phase) * b.rz]}
+          scale={b.scale}
+        >
+          {/* sleek tapered bird body facing +Z */}
+          <mesh rotation-x={Math.PI / 2} material={bodyMat}>
+            <coneGeometry args={[0.075, 0.55, 6]} />
+          </mesh>
+          {/* right wing (+X) */}
+          <mesh ref={(el) => { rightWingRefs.current[i] = el }} geometry={wingGeo} material={wingMat} position={[0.04, 0.02, 0.04]} />
+          {/* left wing (mirrored -X) */}
+          <mesh ref={(el) => { leftWingRefs.current[i] = el }} geometry={wingGeo} material={wingMat} position={[-0.04, 0.02, 0.04]} scale={[-1, 1, 1]} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
+interface NeighborSpec {
+  id: string
+  x: number
+  z: number
+  w: number
+  d: number
+  floors: number
+  podiumH: number
+  floorH: number
+  wall: string
+  accent: string
+  trim: string
+  seed: number
+  steppedTop?: boolean
+}
+
+/**
+ * 7 realistic neighboring residential & mixed-use properties placed with generous
+ * open breathing room (34–60 m landscaped/road setback) around DDSR Heights so our
+ * tower stays the unmistakable centerpiece from every camera angle.
+ */
+const NEIGHBOR_SPECS: NeighborSpec[] = [
+  // West neighboring luxury residence (~37 m open buffer west of DDSR Heights)
+  { id: 'n-west',      x: -66,  z: -6,  w: 22, d: 16, floors: 12, podiumH: 4.8, floorH: 3.05, wall: '#d6cdc0', accent: '#6d6258', trim: '#f0ebe2', seed: 101, steppedTop: true },
+  // East neighboring contemporary tower (~38 m open buffer east of DDSR Heights)
+  { id: 'n-east',      x: 68,   z: -4,  w: 24, d: 16, floors: 13, podiumH: 5.0, floorH: 3.05, wall: '#c7b8a3', accent: '#5a5047', trim: '#ece6db', seed: 202, steppedTop: true },
+  // North-east residential block behind right flank (~48 m setback)
+  { id: 'n-ne',        x: 54,   z: -56, w: 24, d: 15, floors: 11, podiumH: 4.5, floorH: 3.0,  wall: '#cec7bc', accent: '#525b66', trim: '#ece8e1', seed: 303 },
+  // North-west twin-wing apartment complex (clear of Rear camera corridor at [-38, -86])
+  { id: 'n-nw',        x: -84,  z: -54, w: 26, d: 16, floors: 14, podiumH: 4.8, floorH: 3.0,  wall: '#c5b9a8', accent: '#6a5b4e', trim: '#efe9df', seed: 404, steppedTop: true },
+  // North-center rear neighborhood complex (~60 m open green/road separation behind DDSR Heights)
+  { id: 'n-north',     x: 4,    z: -78, w: 28, d: 14, floors: 10, podiumH: 4.5, floorH: 3.0,  wall: '#d3c8b7', accent: '#756352', trim: '#f2ede4', seed: 505 },
+  // Far-west boulevard mixed-use residence continuing the avenue streetscape
+  { id: 'n-far-west',  x: -112, z: 4,   w: 24, d: 15, floors: 9,  podiumH: 4.8, floorH: 3.0,  wall: '#cfc3b2', accent: '#5e564f', trim: '#ede7dd', seed: 606 },
+  // Far-east boulevard high-rise framing the right avenue vista
+  { id: 'n-far-east',  x: 114,  z: 2,   w: 24, d: 16, floors: 11, podiumH: 5.0, floorH: 3.05, wall: '#d8d0c4', accent: '#665b50', trim: '#f3eee6', seed: 707, steppedTop: true },
+]
+
+/** Builds merged PBR geometries for all realistic neighboring properties (only 5 draw calls total). */
+function buildNeighborProperties() {
+  const cl = new Acc(), tr = new Acc(), glLit = new Acc(), glDark = new Acc(), rl = new Acc(), balGl = new Acc()
+
+  for (const b of NEIGHBOR_SPECS) {
+    const R = rnd(b.seed)
+    const hw = b.w / 2, hd = b.d / 2
+    const podH = b.podiumH
+    const totalResH = b.floors * b.floorH
+    const roofY = podH + totalResH
+
+    // 1. Paved compound setback apron + low boundary plinth around the property
+    tr.box(b.w + 7, 0.14, b.d + 7, b.x, 0.07, b.z, '#9c9487')
+    cl.box(b.w + 7.2, 0.9, 0.28, b.x, 0.45, b.z - hd - 3.4, '#b2a696')
+    cl.box(0.28, 0.9, b.d + 7.2, b.x - hw - 3.4, 0.45, b.z, '#b2a696')
+    cl.box(0.28, 0.9, b.d + 7.2, b.x + hw + 3.4, 0.45, b.z, '#b2a696')
+
+    // 2. Double-height commercial / residential lobby podium
+    cl.box(b.w + 1.4, podH - 0.3, b.d + 1.4, b.x, (podH - 0.3) / 2, b.z, b.accent)
+    tr.box(b.w + 2.0, 0.34, b.d + 2.0, b.x, podH - 0.17, b.z, b.trim)
+    // Lobby entrance canopy + warm glazed lobby/retail storefronts on front & back
+    tr.box(6.4, 0.24, 2.2, b.x, 3.3, b.z + hd + 1.6, b.trim)
+    rl.box(0.2, 3.2, 0.2, b.x - 2.8, 1.6, b.z + hd + 2.4, '#2a2b2e')
+    rl.box(0.2, 3.2, 0.2, b.x + 2.8, 1.6, b.z + hd + 2.4, '#2a2b2e')
+    const podBays = Math.max(4, Math.floor(b.w / 4.2))
+    const podStep = (b.w + 0.6) / podBays
+    for (let i = 0; i < podBays; i++) {
+      const px = b.x - (b.w + 0.6) / 2 + (i + 0.5) * podStep
+      const tile = (R() * 10) | 0
+      glLit.box(podStep - 0.55, podH - 1.3, 0.1, px, (podH - 0.5) / 2, b.z + hd + 0.74, '#ffffff', 0, 'atlas', tile)
+      glDark.box(podStep - 0.55, podH - 1.6, 0.1, px, (podH - 0.5) / 2, b.z - hd - 0.74, '#ffffff', 0, 'atlas', 12 + (i % 4))
+    }
+
+    // 3. Stepped residential tower core + vertical structural fins + floor slab bands
+    cl.box(b.w - 0.6, totalResH, b.d - 0.6, b.x, podH + totalResH / 2, b.z, b.wall)
+    // Vertical architectural corner piers & center spine accent
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        cl.box(0.7, totalResH, 0.7, b.x + sx * (hw - 0.1), podH + totalResH / 2, b.z + sz * (hd - 0.1), b.accent)
+      }
+    }
+    cl.box(2.4, totalResH + 0.6, 0.5, b.x, podH + totalResH / 2, b.z + hd - 0.1, b.accent)
+    cl.box(2.4, totalResH + 0.6, 0.5, b.x, podH + totalResH / 2, b.z - hd + 0.1, b.accent)
+
+    // Floor-by-floor windows, slab cornices & staggered projecting balconies
+    const colsF = Math.max(4, Math.round(b.w / 4.2))
+    const colW = (b.w - 2.0) / colsF
+    const colsS = Math.max(3, Math.round(b.d / 4.4))
+    const colD = (b.d - 2.0) / colsS
+
+    for (let f = 0; f < b.floors; f++) {
+      const fy = podH + f * b.floorH
+      const majorBand = (f + 1) % 3 === 0 || f === b.floors - 1
+      // Horizontal floor slab edge / cornice band
+      tr.box(b.w + (majorBand ? 0.55 : 0.16), majorBand ? 0.28 : 0.14, b.d + (majorBand ? 0.55 : 0.16), b.x, fy + b.floorH - 0.1, b.z, b.trim)
+
+      // Front (+Z) & Back (-Z) windows + staggered balconies
+      for (let c = 0; c < colsF; c++) {
+        const wx = b.x - (b.w - 2.0) / 2 + (c + 0.5) * colW
+        if (Math.abs(wx - b.x) < 1.35) continue // keep center architectural spine clean
+        for (const zSign of [1, -1]) {
+          const wz = b.z + zSign * (hd - 0.24)
+          const lit = R() < 0.52
+          const tile = lit ? ((R() * 12) | 0) : (12 + ((R() * 4) | 0))
+          const winW = colW - 0.65, winH = b.floorH - 0.72
+          if (lit) glLit.box(winW, winH, 0.08, wx, fy + b.floorH * 0.52, wz, '#ffffff', 0, 'atlas', tile)
+          else glDark.box(winW, winH, 0.08, wx, fy + b.floorH * 0.52, wz, '#ffffff', 0, 'atlas', tile)
+
+          // Staggered projecting balcony on alternating bays/floors
+          if ((c + f) % 2 === 0 && zSign === 1) {
+            const balD = 1.25
+            const balZ = b.z + hd + balD / 2 - 0.2
+            tr.box(colW - 0.35, 0.18, balD, wx, fy + 0.06, balZ, b.trim)
+            rl.box(colW - 0.4, 0.05, 0.05, wx, fy + 1.05, b.z + hd + balD - 0.24, '#242528')
+            rl.box(0.05, 1.0, 0.05, wx - (colW - 0.45) / 2, fy + 0.55, b.z + hd + balD - 0.24, '#242528')
+            rl.box(0.05, 1.0, 0.05, wx + (colW - 0.45) / 2, fy + 0.55, b.z + hd + balD - 0.24, '#242528')
+            balGl.box(colW - 0.48, 0.88, 0.025, wx, fy + 0.58, b.z + hd + balD - 0.24, '#9bb6c9', 0, 'unit')
+          }
+        }
+      }
+
+      // Left (-X) & Right (+X) side elevation windows
+      for (let c = 0; c < colsS; c++) {
+        const wz = b.z - (b.d - 2.0) / 2 + (c + 0.5) * colD
+        for (const xSign of [-1, 1]) {
+          const wx = b.x + xSign * (hw - 0.24)
+          const lit = R() < 0.48
+          const tile = lit ? ((R() * 12) | 0) : (12 + ((R() * 4) | 0))
+          if (lit) glLit.box(0.08, b.floorH - 0.78, colD - 0.7, wx, fy + b.floorH * 0.52, wz, '#ffffff', 0, 'atlas', tile)
+          else glDark.box(0.08, b.floorH - 0.78, colD - 0.7, wx, fy + b.floorH * 0.52, wz, '#ffffff', 0, 'atlas', tile)
+        }
+      }
+    }
+
+    // 4. Realistic rooftop parapet, lift machine room, overhead water tank & stepped terrace crown
+    cl.box(b.w + 0.1, 1.05, 0.26, b.x, roofY + 0.52, b.z + hd - 0.1, b.wall)
+    cl.box(b.w + 0.1, 1.05, 0.26, b.x, roofY + 0.52, b.z - hd + 0.1, b.wall)
+    cl.box(0.26, 1.05, b.d + 0.1, b.x - hw + 0.1, roofY + 0.52, b.z, b.wall)
+    cl.box(0.26, 1.05, b.d + 0.1, b.x + hw - 0.1, roofY + 0.52, b.z, b.wall)
+    tr.box(b.w + 0.36, 0.18, b.d + 0.36, b.x, roofY + 1.1, b.z, b.trim)
+
+    // Rooftop lift headroom + water tank + optional stepped terrace pavilion
+    cl.box(4.6, 3.2, 4.2, b.x - hw * 0.25, roofY + 1.6, b.z - hd * 0.15, b.accent)
+    tr.box(5.0, 0.24, 4.6, b.x - hw * 0.25, roofY + 3.25, b.z - hd * 0.15, b.trim)
+    cl.box(3.4, 2.2, 3.0, b.x + hw * 0.3, roofY + 1.1, b.z - hd * 0.2, '#cfc7b9')
+    if (b.steppedTop) {
+      // Modern architectural rooftop crown frame / sky pergola
+      tr.box(b.w * 0.56, 0.28, b.d * 0.52, b.x, roofY + 3.6, b.z + 0.6, b.trim)
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          cl.box(0.45, 3.6, 0.45, b.x + sx * (b.w * 0.26), roofY + 1.8, b.z + 0.6 + sz * (b.d * 0.23), b.accent)
+        }
+      }
+    }
+  }
+
+  return {
+    cladding: cl.build()!,
+    trim: tr.build()!,
+    glassLit: glLit.build()!,
+    glassDark: glDark.build()!,
+    rail: rl.build()!,
+    balconyGlass: balGl.build()!,
+  }
+}
+
+/** Static neighboring real estate properties surrounding DDSR Heights with generous spacing. */
+function NeighborProperties({ dusk }: { dusk: boolean }) {
+  const geo = useMemo(buildNeighborProperties, [])
+  const mats = useMemo(() => {
+    const plaster = facadePlaster()
+    const atlas = facadeWindowAtlas()
+    const trimBump = plasterBump()
+    return {
+      clad: new THREE.MeshStandardMaterial({ vertexColors: true, map: plaster.map, bumpMap: plaster.bump, bumpScale: 0.07, roughness: 0.86, metalness: 0.02 }),
+      trim: new THREE.MeshStandardMaterial({ vertexColors: true, bumpMap: trimBump, bumpScale: 0.025, roughness: 0.62, metalness: 0.04 }),
+      glassLit: new THREE.MeshPhysicalMaterial({
+        vertexColors: true, map: atlas.map, emissiveMap: atlas.emissive, emissive: new THREE.Color('#ffd382'),
+        emissiveIntensity: 1.05, roughness: 0.1, metalness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.08, envMapIntensity: 1.4,
+      }),
+      glassDark: new THREE.MeshPhysicalMaterial({
+        vertexColors: true, map: atlas.map, roughness: 0.08, metalness: 0.72, clearcoat: 0.95, clearcoatRoughness: 0.06, envMapIntensity: 1.8,
+      }),
+      rail: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.65 }),
+      balconyGlass: new THREE.MeshPhysicalMaterial({ color: '#9bb5c8', roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.36, depthWrite: false }),
+    }
+  }, [])
+
+  useFrame((_, dt) => {
+    const k = 1 - Math.pow(0.01, dt)
+    const targetEm = dusk ? 1.05 : 0.08
+    mats.glassLit.emissiveIntensity += (targetEm - mats.glassLit.emissiveIntensity) * k
+    mats.glassLit.metalness = dusk ? 0.32 : 0.72
+  })
+
+  return (
+    <group>
+      <mesh geometry={geo.cladding} material={mats.clad} castShadow receiveShadow />
+      <mesh geometry={geo.trim} material={mats.trim} castShadow receiveShadow />
+      <mesh geometry={geo.glassLit} material={mats.glassLit} />
+      <mesh geometry={geo.glassDark} material={mats.glassDark} />
+      <mesh geometry={geo.rail} material={mats.rail} castShadow />
+      <mesh geometry={geo.balconyGlass} material={mats.balconyGlass} />
+    </group>
+  )
+}
+
 /** Loads the real photographic distant high-rise tower facade extracted from ddsr-heights.webp. */
 function skylineTexture() {
   const t = new THREE.TextureLoader().load('/assets/textures/skyline-tower-real.webp')
@@ -301,12 +780,21 @@ export default function Surroundings() {
 
   const trees = useMemo(() => {
     const R = rnd(7), out: { x: number; z: number; s: number; r: number }[] = []
-    for (let i = 0; i < 75; i++) {
+    const hitsNeighbor = (x: number, z: number) =>
+      NEIGHBOR_SPECS.some((b) => Math.abs(x - b.x) < b.w / 2 + 5.5 && Math.abs(z - b.z) < b.d / 2 + 5.5)
+    for (let i = 0; i < 85; i++) {
       const side = R()
-      const x = (R() - 0.5) * 230, z = side < 0.5 ? -hd - 7 - R() * 50 : hd + 23 + R() * 35
+      const x = (R() - 0.5) * 230, z = side < 0.5 ? -hd - 7 - R() * 58 : hd + 23 + R() * 35
       if (Math.abs(x) < hw + 5 && z > 0 && z < hd + 23) continue
+      if (hitsNeighbor(x, z)) continue
       out.push({ x, z, s: 0.85 + R() * 0.75, r: R() * 6 })
     }
+    // landscaped buffer trees framing the open green space between DDSR Heights and the side streets
+    out.push(
+      { x: -35, z: -4, s: 1.35, r: 0.7 }, { x: -36, z: -18, s: 1.45, r: 2.3 },
+      { x: 36, z: -3, s: 1.4, r: 1.6 },   { x: 37, z: -19, s: 1.3, r: 4.1 },
+      { x: -18, z: -28, s: 1.3, r: 0.9 }, { x: 16, z: -30, s: 1.4, r: 2.8 },
+    )
     // foreground framing trees matching ddsr-heights.webp composition
     out.push(
       { x: -50, z: hd + 28, s: 2.1, r: 0.4 },
@@ -414,8 +902,25 @@ export default function Surroundings() {
       <Instanced geo={palm} spots={palms} mat={treeMat} />
       <Instanced geo={shrubGeo} spots={shrubs} mat={treeMat} />
 
+      {/* realistic neighboring residential & mixed-use properties (generous setback around DDSR Heights) */}
+      <NeighborProperties dusk={dusk} />
+
+      {/* side neighborhood cross-lanes cleanly separating our plot from neighboring properties */}
+      {[-44, 45].map((rx) => (
+        <mesh key={rx} rotation-x={-Math.PI / 2} position={[rx, 0.008, -22]} receiveShadow>
+          <planeGeometry args={[7.2, 86]} />
+          <meshStandardMaterial color="#28292e" roughness={0.76} />
+        </mesh>
+      ))}
+
       {/* continuous two-way moving traffic with headlights & taillights */}
       <MovingTraffic hd={hd} dusk={dusk} lampGlow={lampGlow} />
+
+      {/* pedestrians walking along the sidewalk & podium promenade */}
+      <WalkingPedestrians hd={hd} />
+
+      {/* flocks of birds soaring & flapping around the tower */}
+      <FlyingBirds />
 
       {/* compound wall & entrance gate piers */}
       <mesh geometry={perimeter} castShadow receiveShadow>
