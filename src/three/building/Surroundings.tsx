@@ -117,56 +117,132 @@ function palmGeometry() {
   return mergeGeometries(parts)!
 }
 
-/** Detailed multi-part sedan/SUV geometry with wheels, cabin glass, and body shell. */
-function buildCars(hd: number) {
-  const bodies: THREE.BufferGeometry[] = []
-  const lights: THREE.BufferGeometry[] = []
+/** Builds a single detailed multi-part vehicle (sedan or SUV) centered at local origin, facing +X. */
+function buildSingleCar(color: string, suv = false) {
+  const gParts: THREE.BufferGeometry[] = []
+  const bodyLen = suv ? 4.55 : 4.3
+  const cabLen = suv ? 2.75 : 2.15
+  const cabH = suv ? 0.68 : 0.54
+  const cabOffX = suv ? -0.35 : -0.22
 
-  const addCar = (x: number, z: number, c: string, rot: number) => {
-    const gParts: THREE.BufferGeometry[] = []
-    // lower chassis
-    const lower = new THREE.BoxGeometry(4.3, 0.58, 1.82); lower.translate(0, 0.58, 0)
-    gParts.push(colored(lower, c))
-    // sloped cabin
-    const cab = new THREE.BoxGeometry(2.15, 0.56, 1.56); cab.translate(-0.22, 1.12, 0)
-    gParts.push(colored(cab, '#1d2630'))
-    // roof cap
-    const roof = new THREE.BoxGeometry(1.75, 0.08, 1.48); roof.translate(-0.22, 1.42, 0)
-    gParts.push(colored(roof, c))
-    // 4 wheels + alloy hubs
-    for (const wx of [-1.28, 1.28]) {
-      for (const wz of [-0.9, 0.9]) {
-        const tire = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14)
-        tire.rotateX(Math.PI / 2); tire.translate(wx, 0.34, wz)
-        gParts.push(colored(tire, '#191a1c'))
-        const rim = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10)
-        rim.rotateX(Math.PI / 2); rim.translate(wx, 0.34, wz)
-        gParts.push(colored(rim, '#b9bec4'))
-      }
+  // lower sculpted chassis
+  const lower = new THREE.BoxGeometry(bodyLen, 0.58, 1.84); lower.translate(0, 0.58, 0)
+  gParts.push(colored(lower, color))
+  // dark front grille & bumpers
+  const grille = new THREE.BoxGeometry(0.1, 0.32, 1.36); grille.translate(bodyLen / 2 + 0.02, 0.52, 0)
+  gParts.push(colored(grille, '#1a1c1e'))
+  // tinted greenhouse cabin
+  const cab = new THREE.BoxGeometry(cabLen, cabH, 1.58); cab.translate(cabOffX, 0.86 + cabH / 2, 0)
+  gParts.push(colored(cab, '#1a232d'))
+  // body-colored roof cap
+  const roof = new THREE.BoxGeometry(cabLen - 0.35, 0.08, 1.5); roof.translate(cabOffX, 0.86 + cabH + 0.03, 0)
+  gParts.push(colored(roof, color))
+  // 4 wheels + metallic alloy hubs
+  for (const wx of [-1.32, 1.32]) {
+    for (const wz of [-0.9, 0.9]) {
+      const tire = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14)
+      tire.rotateX(Math.PI / 2); tire.translate(wx, 0.34, wz)
+      gParts.push(colored(tire, '#161719'))
+      const rim = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10)
+      rim.rotateX(Math.PI / 2); rim.translate(wx, 0.34, wz)
+      gParts.push(colored(rim, '#c2c7cd'))
     }
-    const merged = mergeGeometries(gParts)!
-    merged.rotateY(rot); merged.translate(x, 0, z)
-    bodies.push(merged)
-
-    // headlights (front +x) & taillights (rear -x)
-    const lParts: THREE.BufferGeometry[] = []
-    for (const lz of [-0.62, 0.62]) {
-      const head = new THREE.BoxGeometry(0.08, 0.16, 0.32); head.translate(2.16, 0.62, lz)
-      lParts.push(colored(head, '#fff5d4'))
-      const tail = new THREE.BoxGeometry(0.08, 0.14, 0.34); tail.translate(-2.16, 0.64, lz)
-      lParts.push(colored(tail, '#e83d2c'))
-    }
-    const lMerged = mergeGeometries(lParts)!
-    lMerged.rotateY(rot); lMerged.translate(x, 0, z)
-    lights.push(lMerged)
   }
 
-  addCar(-28, hd + 13.4, '#366f9e', 0)
-  addCar(1.5, hd + 15.8, '#6e282d', Math.PI)
-  addCar(25, hd + 13.6, '#232b36', Math.PI)
-  addCar(-10, hd + 15.6, '#d9d4cb', 0)
+  // headlights (+X front) & taillights (-X rear)
+  const lParts: THREE.BufferGeometry[] = []
+  for (const lz of [-0.62, 0.62]) {
+    const head = new THREE.BoxGeometry(0.08, 0.16, 0.34); head.translate(bodyLen / 2 + 0.02, 0.64, lz)
+    lParts.push(colored(head, '#fff6d8'))
+    const tail = new THREE.BoxGeometry(0.08, 0.14, 0.36); tail.translate(-bodyLen / 2 - 0.02, 0.66, lz)
+    lParts.push(colored(tail, '#ee3928'))
+  }
 
-  return { body: mergeGeometries(bodies)!, lights: mergeGeometries(lights)! }
+  return { body: mergeGeometries(gParts)!, lights: mergeGeometries(lParts)! }
+}
+
+interface TrafficCarDef {
+  id: string
+  color: string
+  suv: boolean
+  laneZ: number
+  dir: 1 | -1
+  speed: number
+  startX: number
+}
+
+const ROAD_SPAN = 155 // cars loop seamlessly between -155 and +155
+
+/** Continuous two-way moving traffic along the avenue in front of the building. */
+function MovingTraffic({ hd, dusk, lampGlow }: { hd: number; dusk: boolean; lampGlow: THREE.Texture }) {
+  const cars = useMemo<TrafficCarDef[]>(() => [
+    // Near lane — eastbound (+X), evenly spaced so cars never overlap
+    { id: 'e1', color: '#366f9e', suv: false, laneZ: hd + 13.0, dir: 1, speed: 11.2, startX: -120 },
+    { id: 'e2', color: '#d9d4cb', suv: true,  laneZ: hd + 13.0, dir: 1, speed: 11.2, startX: -42 },
+    { id: 'e3', color: '#2b323d', suv: false, laneZ: hd + 13.0, dir: 1, speed: 11.2, startX: 34 },
+    { id: 'e4', color: '#9c8c74', suv: true,  laneZ: hd + 13.0, dir: 1, speed: 11.2, startX: 112 },
+    // Far lane — westbound (-X), slightly different natural cruising speed
+    { id: 'w1', color: '#6e282d', suv: false, laneZ: hd + 17.4, dir: -1, speed: 12.6, startX: 130 },
+    { id: 'w2', color: '#202731', suv: true,  laneZ: hd + 17.4, dir: -1, speed: 12.6, startX: 52 },
+    { id: 'w3', color: '#c4c9cf', suv: false, laneZ: hd + 17.4, dir: -1, speed: 12.6, startX: -26 },
+    { id: 'w4', color: '#3b4a42', suv: true,  laneZ: hd + 17.4, dir: -1, speed: 12.6, startX: -104 },
+  ], [hd])
+
+  const meshes = useMemo(() => cars.map((c) => buildSingleCar(c.color, c.suv)), [cars])
+  const bodyMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.24, metalness: 0.58, envMapIntensity: 1.35 }), [])
+  const lightMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), [])
+  const headBeamMat = useMemo(() => new THREE.MeshBasicMaterial({
+    map: lampGlow, color: '#ffe5a8', transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }), [lampGlow])
+  const tailBeamMat = useMemo(() => new THREE.MeshBasicMaterial({
+    map: lampGlow, color: '#ff4433', transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }), [lampGlow])
+
+  const refs = useRef<(THREE.Group | null)[]>([])
+  const xs = useRef<number[]>(cars.map((c) => c.startX))
+
+  useFrame((_, dtRaw) => {
+    const s = useAppStore.getState()
+    if (s.stage === 'interior' || s.reducedMotion) return
+    const dt = Math.min(dtRaw, 0.05)
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i]
+      let x = xs.current[i] + c.dir * c.speed * dt
+      if (c.dir === 1 && x > ROAD_SPAN) x -= ROAD_SPAN * 2
+      else if (c.dir === -1 && x < -ROAD_SPAN) x += ROAD_SPAN * 2
+      xs.current[i] = x
+      const g = refs.current[i]
+      if (g) g.position.x = x
+    }
+  })
+
+  return (
+    <group>
+      {cars.map((c, i) => (
+        <group
+          key={c.id}
+          ref={(el) => { refs.current[i] = el }}
+          position={[c.startX, 0, c.laneZ]}
+          rotation-y={c.dir === 1 ? 0 : Math.PI}
+        >
+          <mesh geometry={meshes[i].body} material={bodyMat} castShadow receiveShadow />
+          <mesh geometry={meshes[i].lights} material={lightMat} />
+          {dusk && (
+            <>
+              {/* moving headlight beam projected onto the asphalt ahead of each car */}
+              <mesh rotation-x={-Math.PI / 2} position={[5.6, 0.04, 0]} material={headBeamMat}>
+                <planeGeometry args={[7.2, 2.9]} />
+              </mesh>
+              {/* subtle red taillight reflection pool behind each car */}
+              <mesh rotation-x={-Math.PI / 2} position={[-3.4, 0.04, 0]} material={tailBeamMat}>
+                <planeGeometry args={[3.0, 2.1]} />
+              </mesh>
+            </>
+          )}
+        </group>
+      ))}
+    </group>
+  )
 }
 
 /** Loads the real photographic distant high-rise tower facade extracted from ddsr-heights.webp. */
@@ -220,7 +296,6 @@ export default function Surroundings() {
   const canopyMat = useMemo(() => new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.38, roughness: 0.86, side: THREE.DoubleSide }), [leafTex])
   const palm = useMemo(palmGeometry, [])
   const treeMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), [])
-  const cars = useMemo(() => buildCars(hd), [hd])
   const paverTex = useMemo(paverTexture, [])
   const lampGlow = useMemo(() => glow(), [])
 
@@ -312,23 +387,6 @@ export default function Surroundings() {
         <planeGeometry args={[420, 9.6]} />
         <primitive object={(() => { const m = M.asphalt().clone() as THREE.MeshStandardMaterial; m.roughness = 0.52; m.metalness = 0.08; if (m.map) { m.map = m.map.clone(); m.map.repeat.set(42, 1); m.map.needsUpdate = true } return m })()} attach="material" />
       </mesh>
-      {/* warm headlight projection pools on dusk road */}
-      {dusk && (
-        <group>
-          <mesh rotation-x={-Math.PI / 2} position={[-23.5, 0.035, hd + 13.4]}>
-            <planeGeometry args={[6.5, 2.8]} />
-            <meshBasicMaterial map={lampGlow} transparent opacity={0.38} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-          </mesh>
-          <mesh rotation-x={-Math.PI / 2} position={[-3.2, 0.035, hd + 15.8]}>
-            <planeGeometry args={[6.5, 2.8]} />
-            <meshBasicMaterial map={lampGlow} transparent opacity={0.38} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-          </mesh>
-          <mesh rotation-x={-Math.PI / 2} position={[20.5, 0.035, hd + 13.6]}>
-            <planeGeometry args={[6.5, 2.8]} />
-            <meshBasicMaterial map={lampGlow} transparent opacity={0.38} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-          </mesh>
-        </group>
-      )}
       {/* dashed road centre markings */}
       {Array.from({ length: 24 }, (_, i) => (
         <mesh key={i} rotation-x={-Math.PI / 2} position={[-115 + i * 10, 0.03, hd + 15.2]}>
@@ -356,13 +414,8 @@ export default function Surroundings() {
       <Instanced geo={palm} spots={palms} mat={treeMat} />
       <Instanced geo={shrubGeo} spots={shrubs} mat={treeMat} />
 
-      {/* detailed vehicles + glowing headlights/taillights */}
-      <mesh geometry={cars.body} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.25} metalness={0.55} envMapIntensity={1.3} />
-      </mesh>
-      <mesh geometry={cars.lights}>
-        <meshBasicMaterial vertexColors toneMapped={false} />
-      </mesh>
+      {/* continuous two-way moving traffic with headlights & taillights */}
+      <MovingTraffic hd={hd} dusk={dusk} lampGlow={lampGlow} />
 
       {/* compound wall & entrance gate piers */}
       <mesh geometry={perimeter} castShadow receiveShadow>
