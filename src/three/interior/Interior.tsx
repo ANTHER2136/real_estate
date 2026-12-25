@@ -271,29 +271,35 @@ function OpeningHardware({ o, H, emptyRoom }: { o: Placed; H: number; emptyRoom:
   )
 }
 
-// ───────────────────────── architectural ceiling cove (warm indirect recessed LED trough in living room)
+// ───────────────────────── architectural ceiling cove (warm indirect recessed LED trough in living & master bedroom)
 function CeilingCove({ layout }: { layout: InteriorLayout }) {
-  const living = layout.rooms.find((r) => r.kind === 'living')
-  if (!living) return null
-  const [x0, z0, x1, z1] = living.rect
-  const inset = 0.28
-  const w = Math.max(1, x1 - x0 - inset * 2)
-  const d = Math.max(1, z1 - z0 - inset * 2)
-  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
+  const rooms = layout.rooms.filter((r) => r.kind === 'living' || r.kind === 'bedroom')
+  if (!rooms.length) return null
   const y = layout.wallHeight - 0.045
   return (
-    <group position={[cx, y, cz]}>
-      {/* dropped perimeter bulkhead frame (side bars butt cleanly between front/back bars — zero corner overlap) */}
-      <Bx s={[w + 0.07, 0.08, 0.07]} p={[0, 0, -d / 2]} m={M.ceiling()} shadow={false} />
-      <Bx s={[w + 0.07, 0.08, 0.07]} p={[0, 0, d / 2]} m={M.ceiling()} shadow={false} />
-      <Bx s={[0.07, 0.08, Math.max(0.1, d - 0.072)]} p={[-w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
-      <Bx s={[0.07, 0.08, Math.max(0.1, d - 0.072)]} p={[w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
-      {/* warm recessed LED cove strips */}
-      <Bx s={[w - 0.08, 0.012, 0.014]} p={[0, 0.015, -d / 2 + 0.045]} m={M.ledGlow()} shadow={false} />
-      <Bx s={[w - 0.08, 0.012, 0.014]} p={[0, 0.015, d / 2 - 0.045]} m={M.ledGlow()} shadow={false} />
-      <Bx s={[0.014, 0.012, Math.max(0.1, d - 0.1)]} p={[-w / 2 + 0.045, 0.015, 0]} m={M.ledGlow()} shadow={false} />
-      <Bx s={[0.014, 0.012, Math.max(0.1, d - 0.1)]} p={[w / 2 - 0.045, 0.015, 0]} m={M.ledGlow()} shadow={false} />
-    </group>
+    <>
+      {rooms.map((room) => {
+        const [x0, z0, x1, z1] = room.rect
+        const inset = 0.28
+        const w = Math.max(1, x1 - x0 - inset * 2)
+        const d = Math.max(1, z1 - z0 - inset * 2)
+        const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
+        return (
+          <group key={room.id} position={[cx, y, cz]}>
+            {/* dropped perimeter bulkhead frame (side bars butt cleanly between front/back bars — zero corner overlap) */}
+            <Bx s={[w + 0.07, 0.08, 0.07]} p={[0, 0, -d / 2]} m={M.ceiling()} shadow={false} />
+            <Bx s={[w + 0.07, 0.08, 0.07]} p={[0, 0, d / 2]} m={M.ceiling()} shadow={false} />
+            <Bx s={[0.07, 0.08, Math.max(0.1, d - 0.072)]} p={[-w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
+            <Bx s={[0.07, 0.08, Math.max(0.1, d - 0.072)]} p={[w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
+            {/* warm recessed LED cove strips */}
+            <Bx s={[w - 0.08, 0.012, 0.014]} p={[0, 0.015, -d / 2 + 0.045]} m={M.ledGlow()} shadow={false} />
+            <Bx s={[w - 0.08, 0.012, 0.014]} p={[0, 0.015, d / 2 - 0.045]} m={M.ledGlow()} shadow={false} />
+            <Bx s={[0.014, 0.012, Math.max(0.1, d - 0.1)]} p={[-w / 2 + 0.045, 0.015, 0]} m={M.ledGlow()} shadow={false} />
+            <Bx s={[0.014, 0.012, Math.max(0.1, d - 0.1)]} p={[w / 2 - 0.045, 0.015, 0]} m={M.ledGlow()} shadow={false} />
+          </group>
+        )
+      })}
+    </>
   )
 }
 

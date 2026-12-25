@@ -138,6 +138,7 @@ export function Stool(p: FurnitureProps) {
   const seat = str(p.seat, 'rattan')
   const rattan = seat === 'rattan'
   const m = rattan ? M.rattan() : M.fabric('#d6cab6')
+  const mBack = rattan ? M.rattan() : M.fabricDouble('#d6cab6')
   return (
     <G>
       {[0, 1, 2, 3].map((i) => {
@@ -149,8 +150,8 @@ export function Stool(p: FurnitureProps) {
         <meshStandardMaterial color="#222426" metalness={0.65} roughness={0.4} />
       </mesh>
       <Cyl r={0.19} rb={0.17} h={0.06} p={[0, 0.68, 0]} m={m} seg={28} />
-      {/* back shell (faces −z) */}
-      <mesh position={[0, 0.92, 0]} castShadow receiveShadow material={m}>
+      {/* curved back shell (DoubleSide so inner & outer surfaces render cleanly from every angle) */}
+      <mesh position={[0, 0.92, 0]} castShadow receiveShadow material={mBack}>
         <cylinderGeometry args={[0.19, 0.19, 0.3, 24, 1, true, Math.PI * 0.62, Math.PI * 0.76]} />
       </mesh>
     </G>

@@ -56,7 +56,7 @@ export function Nightstand(p: FurnitureProps) {
       ) : (
         <G p={[0, 0.48, 0]}>
           <Sph r={0.08} p={[0, 0.1, 0]} s={[1, 1.25, 1]} m={M.ceramic()} />
-          <Cyl r={0.13} rb={0.16} h={0.2} p={[0, 0.34, 0]} m={M.solid('#f0e6d2', 0.9)} open />
+          <Cyl r={0.13} rb={0.16} h={0.2} p={[0, 0.34, 0]} m={M.solidDouble('#f0e6d2', 0.9)} open />
           <Cyl r={0.12} rb={0.15} h={0.19} p={[0, 0.34, 0]} m={M.ledGlow()} shadow={false} />
         </G>
       )}
@@ -224,13 +224,13 @@ export function Shower(p: FurnitureProps) {
         {/* rain head */}
         <Cyl r={0.12} h={0.012} p={[(cx + gx) / 2, 2.12, cz + 0.4]} m={M.chrome()} />
         <Cyl r={0.008} h={0.45} p={[(cx + gx) / 2 + sx * 0.02, 2.04, cz + 0.17]} rot={[Math.PI / 2, 0, 0]} m={M.chrome()} seg={8} />
-        {/* handset rail + mixer */}
-        <Cyl r={0.008} h={0.9} p={[cx + sx * 0.04, 1.3, cz + 0.85]} m={M.chrome()} seg={8} />
-        <Bx s={[0.07, 0.07, 0.07]} p={[cx + sx * 0.035, 1.05, cz + 0.85]} m={M.chrome()} round={0.01} />
-        <Cyl r={0.018} h={0.12} p={[cx + sx * 0.06, 1.38, cz + 0.85]} m={M.chrome()} seg={10} />
-        {/* niche with bottles */}
-        <Bx s={[0.3, 0.012, 0.1]} p={[cx + sx * 0.05, 1.25, cz + 0.35]} m={M.chrome()} />
-        {[0, 1, 2].map((i) => <Cyl key={i} r={0.016} h={0.11} p={[cx + sx * 0.05, 1.31, cz + 0.27 + i * 0.05]} m={M.solid(i === 1 ? '#d9d3c5' : '#7a4a22', 0.35)} seg={10} />)}
+        {/* handset rail + mixer (offset clear of tiled wall surface) */}
+        <Cyl r={0.008} h={0.9} p={[cx + sx * 0.055, 1.3, cz + 0.85]} m={M.chrome()} seg={8} />
+        <Bx s={[0.06, 0.07, 0.07]} p={[cx + sx * 0.05, 1.05, cz + 0.85]} m={M.chrome()} round={0.01} />
+        <Cyl r={0.018} h={0.12} p={[cx + sx * 0.075, 1.38, cz + 0.85]} m={M.chrome()} seg={10} />
+        {/* shower caddy shelf oriented cleanly along the wall (Z) so it never clips through the wall */}
+        <Bx s={[0.1, 0.012, 0.3]} p={[cx + sx * 0.075, 1.25, cz + 0.35]} m={M.chrome()} />
+        {[0, 1, 2].map((i) => <Cyl key={i} r={0.016} h={0.11} p={[cx + sx * 0.075, 1.312, cz + 0.27 + i * 0.065]} m={M.solid(i === 1 ? '#d9d3c5' : '#7a4a22', 0.35)} seg={10} />)}
       </G>
     </G>
   )

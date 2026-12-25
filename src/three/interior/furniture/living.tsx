@@ -58,7 +58,7 @@ export function Sofa(p: FurnitureProps) {
   )
 }
 
-// ───────────────────────── TV unit + wall-mounted TV
+// ───────────────────────── TV unit + wall-mounted TV + warm bias glow & soundbar
 export function TVWall(p: FurnitureProps) {
   const w = num(p.w, 1.75), d = 0.42, h = 0.46
   return (
@@ -67,22 +67,28 @@ export function TVWall(p: FurnitureProps) {
         <Bx key={`${sx}${sz}`} s={[0.03, 0.1, 0.03]} p={[sx * (w / 2 - 0.08), 0.05, sz * (d / 2 - 0.06)]} m={M.black()} />
       )))}
       <Bx s={[w, h - 0.1, d]} p={[0, 0.1 + (h - 0.1) / 2, 0]} m={M.veneer()} />
+      {/* brass top accent edge */}
+      <Bx s={[w + 0.01, 0.012, d + 0.01]} p={[0, h + 0.006, 0]} m={M.stone()} />
       {/* drawer fronts + open media bay */}
-      <Bx s={[0.62, h - 0.16, 0.02]} p={[-w / 2 + 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.008]} m={M.veneer()} />
-      <Bx s={[0.62, h - 0.16, 0.02]} p={[w / 2 - 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.008]} m={M.veneer()} />
-      <Bx s={[w - 1.4, h - 0.18, 0.02]} p={[0, 0.1 + (h - 0.1) / 2, d / 2 - 0.04]} m={M.solid('#1b1a19', 0.9)} />
-      <Bx s={[0.18, 0.06, 0.16]} p={[0.02, 0.26, 0.05]} m={M.black()} />
+      <Bx s={[0.62, h - 0.16, 0.02]} p={[-w / 2 + 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.012]} m={M.veneer()} />
+      <Bx s={[0.62, h - 0.16, 0.02]} p={[w / 2 - 0.34, 0.1 + (h - 0.1) / 2, d / 2 + 0.012]} m={M.veneer()} />
+      <Bx s={[0.16, 0.01, 0.014]} p={[-w / 2 + 0.34, 0.34, d / 2 + 0.026]} m={M.brass()} />
+      <Bx s={[0.16, 0.01, 0.014]} p={[w / 2 - 0.34, 0.34, d / 2 + 0.026]} m={M.brass()} />
+      <Bx s={[Math.max(0.32, w - 1.4), h - 0.18, 0.02]} p={[0, 0.1 + (h - 0.1) / 2, d / 2 - 0.04]} m={M.solid('#1b1a19', 0.9)} />
+      {/* sleek soundbar */}
+      <Bx s={[0.88, 0.055, 0.09]} p={[0, h + 0.04, 0.05]} m={M.charcoal()} round={0.012} />
       {/* books in the bay */}
       <Bx s={[0.3, 0.05, 0.2]} p={[-0.1, 0.19, 0.05]} m={M.solid('#cfc6b6', 0.9)} />
-      {/* TV */}
-      <Bx s={[1.24, 0.72, 0.035]} p={[0, 1.38, -d / 2 + 0.05 - 0.03]} m={M.tv()} round={0.008} />
+      {/* subtle warm bias glow behind TV + 55" slim OLED TV */}
+      <Bx s={[1.18, 0.66, 0.012]} p={[0, 1.38, -d / 2 + 0.008]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[1.28, 0.74, 0.032]} p={[0, 1.38, -d / 2 + 0.036]} m={M.tv()} round={0.008} />
       {/* decor on unit */}
-      <Cyl r={0.05} rb={0.04} h={0.2} p={[-w / 2 + 0.22, h + 0.1, 0]} m={M.ceramic()} />
-      <Pampas p={[-w / 2 + 0.22, h + 0.2, 0]} />
-      <Bx s={[0.22, 0.06, 0.16]} p={[w / 2 - 0.35, h + 0.03, 0.02]} m={M.solid('#2a2724', 0.7)} />
-      <Bx s={[0.2, 0.04, 0.15]} p={[w / 2 - 0.35, h + 0.08, 0.02]} m={M.solid('#cfc6b6', 0.8)} />
-      <Cyl r={0.045} h={0.12} p={[w / 2 - 0.35, h + 0.16, 0.02]} m={M.ceramic()} />
-      <Cyl r={0.04} h={0.16} p={[w / 2 - 0.72, h + 0.08, 0.04]} m={M.solid('#e8dfd0', 0.5)} />
+      <Cyl r={0.05} rb={0.04} h={0.2} p={[-w / 2 + 0.22, h + 0.112, 0]} m={M.ceramic()} />
+      <Pampas p={[-w / 2 + 0.22, h + 0.212, 0]} />
+      <Bx s={[0.22, 0.055, 0.16]} p={[w / 2 - 0.28, h + 0.04, 0.02]} m={M.solid('#2a2724', 0.7)} />
+      <Bx s={[0.2, 0.04, 0.15]} p={[w / 2 - 0.28, h + 0.088, 0.02]} m={M.solid('#cfc6b6', 0.8)} />
+      <Cyl r={0.045} h={0.12} p={[w / 2 - 0.28, h + 0.168, 0.02]} m={M.ceramic()} />
+      <Cyl r={0.04} h={0.15} p={[-w / 2 + 0.46, h + 0.088, 0.06]} m={M.solid('#e8dfd0', 0.5)} />
     </G>
   )
 }
@@ -207,17 +213,17 @@ export function Plant(p: FurnitureProps) {
   const ph = kind === 'small' ? 0.09 : pr * 1.15
   const standH = stand ? 0.32 : 0
   const ref = useRef<THREE.InstancedMesh>(null)
-  const count = kind === 'fiddle' ? 26 : kind === 'monstera' ? 15 : 9
+  const count = kind === 'fiddle' ? 24 : kind === 'monstera' ? 11 : 9
   const data = useMemo(() => {
     const R = seeded(Math.round(h * 1000) + (kind === 'fiddle' ? 7 : 3))
     const greens = kind === 'monstera' ? ['#2f5a33', '#3a6a3a', '#244a2b'] : ['#46703a', '#3a6232', '#58803f', '#2f5a2e']
     return Array.from({ length: count }, (_, i) => {
       const t = i / count
-      const y = kind === 'fiddle' ? ph + h * 0.32 + t * h * 0.62 : kind === 'monstera' ? ph + 0.1 + R() * h * 0.3 : ph + 0.02 + R() * 0.05
-      const rad = kind === 'fiddle' ? 0.05 + R() * 0.07 : kind === 'monstera' ? 0.12 + R() * 0.2 : 0.02
-      const a = R() * Math.PI * 2
-      const sc = kind === 'fiddle' ? 0.8 + R() * 0.6 : kind === 'monstera' ? 0.9 + R() * 0.7 : 1 + R() * 0.7
-      return { y, x: Math.cos(a) * rad, z: Math.sin(a) * rad, a, tilt: kind === 'monstera' ? 0.9 + R() * 0.5 : 0.7 + R() * 0.6, sc, col: greens[(R() * greens.length) | 0], spin: R() * 0.6 }
+      const y = kind === 'fiddle' ? ph + h * 0.34 + t * h * 0.58 : kind === 'monstera' ? ph + 0.08 + t * h * 0.38 : ph + 0.02 + R() * 0.05
+      const rad = kind === 'fiddle' ? 0.04 + R() * 0.07 : kind === 'monstera' ? 0.06 + t * 0.14 : 0.02
+      const a = kind === 'monstera' ? i * 2.399 + R() * 0.25 : R() * Math.PI * 2
+      const sc = kind === 'fiddle' ? 0.72 + R() * 0.45 : kind === 'monstera' ? 0.44 + R() * 0.26 : 0.9 + R() * 0.55
+      return { y, x: Math.cos(a) * rad, z: Math.sin(a) * rad, a, tilt: kind === 'monstera' ? 0.65 + t * 0.55 : 0.7 + R() * 0.55, sc, col: greens[(R() * greens.length) | 0], spin: R() * 0.45 }
     })
   }, [h, kind, count, ph])
   useLayoutEffect(() => {
@@ -287,13 +293,100 @@ export function Armchair(p: FurnitureProps) {
 export function Frame(p: FurnitureProps) {
   const w = num(p.w, 0.5), h = num(p.h, 0.7), y = num(p.y, 1.5)
   const art = str(p.art, 'warm')
-  const colors = art === 'sage' ? ['#d9d6c4', '#8fa07f', '#c7b697'] : ['#ead9c0', '#c98a5f', '#7f6e55']
+  const colors = art === 'sage'
+    ? ['#dfe0d2', '#738567', '#b9aa8b', '#3e4c3a']
+    : ['#eee3d0', '#b8764c', '#7a6851', '#3b332b']
   return (
     <G p={[0, y, 0]}>
       <Bx s={[w, h, 0.03]} p={[0, 0, 0.018]} m={M.veneer()} />
-      <Bx s={[w - 0.06, h - 0.06, 0.005]} p={[0, 0, 0.037]} m={M.solid('#f1ece2', 0.9)} />
-      <Sph r={w * 0.18} p={[w * 0.05, h * 0.08, 0.043]} s={[1, 1, 0.04]} m={M.solid(colors[1], 0.9)} />
-      <Bx s={[w * 0.45, h * 0.12, 0.004]} p={[-w * 0.05, -h * 0.25, 0.043]} r={[0, 0, 0.2]} m={M.solid(colors[0] === '#d9d6c4' ? '#6f7f60' : colors[2], 0.9)} />
+      {/* crisp gallery passe-partout mat */}
+      <Bx s={[w - 0.055, h - 0.055, 0.005]} p={[0, 0, 0.037]} m={M.solid('#f4f0e8', 0.92)} />
+      {/* inset textured canvas */}
+      <Bx s={[w - 0.13, h - 0.14, 0.004]} p={[0, 0, 0.042]} m={M.solid(colors[0], 0.95)} />
+      {/* architectural abstract composition */}
+      <Sph r={w * 0.16} p={[w * 0.06, h * 0.08, 0.046]} s={[1, 1, 0.03]} m={M.solid(colors[1], 0.9)} shadow={false} />
+      <Bx s={[w * 0.42, h * 0.11, 0.004]} p={[-w * 0.05, -h * 0.2, 0.047]} r={[0, 0, 0.14]} m={M.solid(colors[2], 0.9)} shadow={false} />
+      <Bx s={[w * 0.24, h * 0.018, 0.004]} p={[w * 0.06, -h * 0.1, 0.049]} r={[0, 0, -0.06]} m={M.solid(colors[3], 0.85)} shadow={false} />
+    </G>
+  )
+}
+
+/** Architectural fluted vertical oak wall panelling with dark acoustic felt backing & optional warm top LED cove. Wall at local z=0, faces +z. */
+export function WallSlats(p: FurnitureProps) {
+  const w = num(p.w, 2.4), h = num(p.h, 2.65)
+  const led = p.led !== false
+  const pitch = 0.072
+  const count = Math.max(4, Math.floor((w - 0.04) / pitch))
+  const startX = -((count - 1) * pitch) / 2
+  const slats = useMemo(() => Array.from({ length: count }, (_, i) => startX + i * pitch), [count, startX])
+  return (
+    <G>
+      {/* matte charcoal acoustic felt backing (5 mm off drywall to prevent z-fighting) */}
+      <Bx s={[w, h, 0.008]} p={[0, h / 2 + 0.02, 0.009]} m={M.solid('#262422', 0.95)} shadow={false} />
+      {/* individual vertical oak slats */}
+      {slats.map((x, i) => (
+        <Bx key={i} s={[0.036, h - 0.02, 0.02]} p={[x, h / 2 + 0.02, 0.024]} m={M.veneer()} shadow={false} />
+      ))}
+      {/* slim bronze top trim & warm indirect LED wash */}
+      <Bx s={[w + 0.01, 0.018, 0.032]} p={[0, h + 0.025, 0.02]} m={M.brass()} shadow={false} />
+      {led && <Bx s={[w - 0.06, 0.01, 0.012]} p={[0, h + 0.008, 0.034]} m={M.ledGlow()} shadow={false} />}
+    </G>
+  )
+}
+
+/** Minimalist floating oak wall shelf with ceramics, books & brass lip. Wall at local z=0, faces +z. */
+export function WallShelf(p: FurnitureProps) {
+  const w = num(p.w, 1.2), y = num(p.y, 1.85), d = 0.22
+  return (
+    <G p={[0, y, 0]}>
+      <Bx s={[w, 0.034, d]} p={[0, 0, d / 2 + 0.006]} m={M.veneer()} />
+      <Bx s={[w, 0.008, 0.008]} p={[0, -0.018, d + 0.004]} m={M.brass()} shadow={false} />
+      {/* stacked design books */}
+      <Bx s={[0.24, 0.028, 0.16]} p={[-w * 0.28, 0.032, 0.11]} r={[0, 0.08, 0]} m={M.solid('#3a3632', 0.8)} />
+      <Bx s={[0.21, 0.024, 0.15]} p={[-w * 0.28, 0.058, 0.11]} r={[0, -0.06, 0]} m={M.solid('#d5ccbc', 0.85)} />
+      {/* ceramic sculptural vessels */}
+      <Cyl r={0.042} rb={0.034} h={0.14} p={[0.04, 0.088, 0.11]} m={M.ceramic()} seg={18} />
+      <Sph r={0.052} p={[0.16, 0.07, 0.12]} s={[1, 1.2, 1]} m={M.solid('#b59a74', 0.45)} />
+      {/* small trailing plant */}
+      <G p={[w * 0.3, 0.017, 0.11]}>
+        <Plant kind="small" h={0.22} pot="#dfd8ca" />
+      </G>
+    </G>
+  )
+}
+
+/** Sculptural oak & travertine drum side table with optional warm accent lamp. */
+export function SideTable(p: FurnitureProps) {
+  const lamp = !!p.lamp
+  return (
+    <G>
+      <Cyl r={0.15} rb={0.17} h={0.46} p={[0, 0.23, 0]} m={M.veneer()} seg={24} />
+      <Cyl r={0.22} h={0.028} p={[0, 0.475, 0]} m={M.stone()} seg={32} />
+      {lamp ? (
+        <G p={[0, 0.49, 0]}>
+          <Cyl r={0.055} rb={0.065} h={0.14} p={[0, 0.07, 0]} m={M.ceramic()} seg={18} />
+          <Cyl r={0.105} rb={0.13} h={0.15} p={[0, 0.22, 0]} m={M.solidDouble('#f2eadb', 0.9)} open seg={24} />
+          <Cyl r={0.095} rb={0.115} h={0.14} p={[0, 0.22, 0]} m={M.ledGlow()} shadow={false} seg={20} />
+        </G>
+      ) : (
+        <Cyl r={0.035} h={0.06} p={[0.04, 0.52, -0.02]} m={M.ceramic()} seg={14} />
+      )}
+    </G>
+  )
+}
+
+/** Upholstered bouclé & oak entry/bedroom bench with slatted lower shoe shelf. */
+export function Bench(p: FurnitureProps) {
+  const w = num(p.w, 1.0), color = str(p.color, '#d8d0c2')
+  return (
+    <G>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
+        <Cyl key={`${sx}${sz}`} r={0.016} rb={0.013} h={0.42} p={[sx * (w / 2 - 0.06), 0.21, sz * 0.14]} m={M.veneer()} seg={8} />
+      )))}
+      {/* slatted lower oak shelf */}
+      <Bx s={[w - 0.14, 0.022, 0.24]} p={[0, 0.12, 0]} m={M.veneer()} />
+      {/* upholstered cushion */}
+      <Bx s={[w, 0.09, 0.36]} p={[0, 0.455, 0]} m={M.fabric(color)} round={0.035} />
     </G>
   )
 }
