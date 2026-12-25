@@ -60,7 +60,7 @@ export function Planter(p: FurnitureProps) {
   return (
     <G>
       <Bx s={[w, 0.3, d]} p={[0, 0.15, 0]} m={M.solid('#cfc6b6', 0.8)} round={0.02} />
-      <Bx s={[w - 0.04, 0.012, d - 0.04]} p={[0, 0.3, 0]} m={M.soil()} shadow={false} />
+      <Bx s={[w - 0.05, 0.012, d - 0.05]} p={[0, 0.307, 0]} m={M.soil()} shadow={false} />
       <instancedMesh ref={ref} args={[undefined, undefined, count]} castShadow>
         <icosahedronGeometry args={[1, 1]} />
         <meshStandardMaterial color="#ffffff" roughness={0.7} />

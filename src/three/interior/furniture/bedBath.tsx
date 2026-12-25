@@ -22,15 +22,15 @@ export function Bed(p: FurnitureProps) {
       <Bx s={[w, 0.24, l - 0.04]} p={[0, 0.45, 0]} m={M.fabric('#ece6da')} round={0.05} />
       {/* duvet with drape */}
       <Bx s={[w + 0.08, 0.1, l * 0.74]} p={[0, 0.6, l * 0.12]} m={bm} round={0.05} />
-      {[-1, 1].map((sx) => <Bx key={sx} s={[0.06, 0.34, l * 0.72]} p={[sx * (w / 2 + 0.035), 0.45, l * 0.12]} m={bm} round={0.03} />)}
-      <Bx s={[w + 0.08, 0.36, 0.06]} p={[0, 0.45, l * 0.12 + l * 0.37]} m={bm} round={0.03} />
+      {[-1, 1].map((sx) => <Bx key={sx} s={[0.06, 0.27, l * 0.7]} p={[sx * (w / 2 + 0.036), 0.425, l * 0.12]} m={bm} round={0.03} />)}
+      <Bx s={[w + 0.01, 0.28, 0.06]} p={[0, 0.425, l * 0.12 + l * 0.372]} m={bm} round={0.03} />
       {/* pillows */}
       {[-1, 1].map((sx) => <Bx key={sx} s={[0.62, 0.15, 0.4]} p={[sx * 0.36, 0.7, -l / 2 + 0.28]} r={[-0.25, sx * 0.05, 0]} m={M.fabric('#e4dccd')} round={0.06} />)}
       {[-1, 1].map((sx) => <Bx key={sx} s={[0.55, 0.15, 0.38]} p={[sx * 0.3, 0.77, -l / 2 + 0.4]} r={[-0.5, sx * -0.05, 0]} m={M.fabric('#d4c8b4')} round={0.06} />)}
       <Bx s={[0.42, 0.28, 0.12]} p={[0, 0.78, -l / 2 + 0.55]} r={[-0.6, 0, 0.04]} m={M.fabric('#c4ae92')} round={0.05} />
       {/* knitted throw folded over the lower half */}
-      <Bx s={[w * 0.9, 0.035, 0.6]} p={[0, 0.66, l * 0.1]} m={M.fabric(thr)} round={0.015} />
-      <Bx s={[w * 0.9, 0.12, 0.035]} p={[0.0, 0.57, l * 0.1 + 0.32]} m={M.fabric(thr)} round={0.015} />
+      <Bx s={[w * 0.9, 0.035, 0.6]} p={[0, 0.668, l * 0.1]} m={M.fabric(thr)} round={0.015} />
+      <Bx s={[w * 0.9, 0.12, 0.035]} p={[0.0, 0.585, l * 0.1 + 0.32]} m={M.fabric(thr)} round={0.015} />
       {[...Array(9)].map((_, i) => <Bx key={i} s={[0.006, 0.07, 0.006]} p={[-w * 0.4 + i * (w * 0.8 / 8), 0.5, l * 0.1 + 0.34]} m={M.fabric(thr)} shadow={false} />)}
     </G>
   )
@@ -125,12 +125,12 @@ export function Wardrobe(p: FurnitureProps) {
   const oak = M.veneer()
   return (
     <G>
-      {/* carcass */}
+      {/* carcass (non-overlapping panels to eliminate edge z-fighting) */}
       <Bx s={[w, h, 0.02]} p={[0, h / 2, -d / 2 + 0.01]} m={M.solid('#cdbfa8', 0.8)} />
-      <Bx s={[0.03, h, d]} p={[-w / 2 + 0.015, h / 2, 0]} m={oak} />
-      <Bx s={[0.03, h, d]} p={[w / 2 - 0.015, h / 2, 0]} m={oak} />
-      <Bx s={[w, 0.03, d]} p={[0, h - 0.015, 0]} m={oak} />
-      <Bx s={[w, 0.06, d]} p={[0, 0.03, 0]} m={oak} />
+      <Bx s={[0.03, h - 0.092, d - 0.022]} p={[-w / 2 + 0.015, 0.061 + (h - 0.092) / 2, 0.011]} m={oak} />
+      <Bx s={[0.03, h - 0.092, d - 0.022]} p={[w / 2 - 0.015, 0.061 + (h - 0.092) / 2, 0.011]} m={oak} />
+      <Bx s={[w, 0.03, d - 0.022]} p={[0, h - 0.015, 0.011]} m={oak} />
+      <Bx s={[w, 0.06, d - 0.022]} p={[0, 0.03, 0.011]} m={oak} />
       {/* interior: shelves, rail, hanging clothes, drawers */}
       <Bx s={[w - 0.06, 0.02, d - 0.05]} p={[0, h - 0.55, -0.01]} m={oak} />
       <Cyl r={0.012} h={w / 2 - 0.06} p={[-w / 4, h - 0.7, -0.05]} rot={[0, 0, Math.PI / 2]} m={M.steel()} seg={8} />
@@ -154,13 +154,13 @@ export function Wardrobe(p: FurnitureProps) {
             ) : (
               <>
                 <mesh material={kind === 'frost' ? M.frostedGlass() : M.glass()}>
-                  <boxGeometry args={[pw - 0.06, pH - 0.06, 0.008]} />
+                  <boxGeometry args={[pw - 0.098, pH - 0.098, 0.008]} />
                 </mesh>
                 <Bx s={[pw, 0.05, 0.026]} p={[0, pH / 2 - 0.025, 0]} m={oak} />
                 <Bx s={[pw, 0.05, 0.026]} p={[0, -pH / 2 + 0.025, 0]} m={oak} />
-                <Bx s={[0.05, pH, 0.026]} p={[-pw / 2 + 0.025, 0, 0]} m={oak} />
-                <Bx s={[0.05, pH, 0.026]} p={[pw / 2 - 0.025, 0, 0]} m={oak} />
-                <Bx s={[pw - 0.06, 0.03, 0.018]} p={[0, 0.1, 0]} m={oak} />
+                <Bx s={[0.05, pH - 0.102, 0.026]} p={[-pw / 2 + 0.025, 0, 0]} m={oak} />
+                <Bx s={[0.05, pH - 0.102, 0.026]} p={[pw / 2 - 0.025, 0, 0]} m={oak} />
+                <Bx s={[pw - 0.102, 0.03, 0.018]} p={[0, 0.1, 0]} m={oak} />
               </>
             )}
             <Bx s={[0.012, 0.28, 0.02]} p={[i === 0 ? pw / 2 - 0.06 : -pw / 2 + 0.06, 0, 0.02]} m={M.steel()} />
@@ -193,8 +193,8 @@ export function FinishPanel(p: FurnitureProps) {
   const w = num(p.w, 1), h = num(p.h, 2.5)
   const mat = str(p.mat, 'terrazzo')
   const geo = useMemo(() => worldBox(w, h, 0.012, [0, h / 2, 0], [mat, mat, mat, mat, mat, mat]), [w, h, mat])
-  // wall plane at local z=0, panel proud of the wall surface toward +z
-  return <mesh geometry={geo} material={finishMaterial(mat as FinishKey)} position={[0, h / 2, 0.007]} receiveShadow />
+  // wall plane at local z=0, panel proud of the wall surface toward +z with 5 mm clearance
+  return <mesh geometry={geo} material={finishMaterial(mat as FinishKey)} position={[0, h / 2, 0.011]} receiveShadow />
 }
 
 /** Walk-in shower enclosure: glass screens, linear drain, rain head and handset rail. */
@@ -202,21 +202,23 @@ export function Shower(p: FurnitureProps) {
   const cx = num(p.cornerX, 0), cz = num(p.cornerZ, 0), gx = num(p.glassX, 1), gz = num(p.glassZ, 1.5)
   const sx = Math.sign(gx - cx) || 1
   const x0 = Math.min(cx, gx), x1 = Math.max(cx, gx)
+  const fx0 = sx > 0 ? x0 + 0.02 : x0
+  const fx1 = sx < 0 ? x1 - 0.02 : x1
   const glassH = 2.0
   return (
     // ABSOLUTE component: positions below are plan coordinates (the engine renders it at the origin)
     <G>
       <G>
-        {/* fixed screen along z = glassZ */}
-        <mesh position={[(x0 + x1) / 2, glassH / 2 + 0.02, gz]} material={M.glass()}>
-          <boxGeometry args={[x1 - x0, glassH, 0.01]} />
+        {/* fixed screen along z = glassZ (inset clear of wall terrazzo panel) */}
+        <mesh position={[(fx0 + fx1) / 2, glassH / 2 + 0.02, gz]} material={M.glass()}>
+          <boxGeometry args={[Math.max(0.1, fx1 - fx0), glassH, 0.01]} />
         </mesh>
         {/* return screen along x = glassX (leaves a doorway at the far end) */}
-        <mesh position={[gx, glassH / 2 + 0.02, cz + 0.45]} material={M.glass()}>
-          <boxGeometry args={[0.01, glassH, 0.9]} />
+        <mesh position={[gx, glassH / 2 + 0.02, cz + 0.46]} material={M.glass()}>
+          <boxGeometry args={[0.01, glassH, 0.88]} />
         </mesh>
-        {[x0 + 0.02, x1 - 0.02].map((x, i) => <Bx key={i} s={[0.03, 0.03, 0.03]} p={[x, 1.7, gz]} m={M.chrome()} />)}
-        <Bx s={[0.012, glassH, 0.012]} p={[gx, glassH / 2 + 0.02, cz + 0.9]} m={M.chrome()} />
+        {[fx0 + 0.03, fx1 - 0.03].map((x, i) => <Bx key={i} s={[0.03, 0.03, 0.03]} p={[x, 1.7, gz]} m={M.chrome()} />)}
+        <Bx s={[0.014, glassH, 0.014]} p={[gx, glassH / 2 + 0.02, cz + 0.908]} m={M.chrome()} />
         {/* tray + linear drain */}
         <Bx s={[x1 - x0 - 0.02, 0.012, 0.012]} p={[(x0 + x1) / 2, 0.012, gz - 0.14]} m={M.chrome()} shadow={false} />
         {/* rain head */}
@@ -239,12 +241,12 @@ export function Vanity(p: FurnitureProps) {
   return (
     <G>
       <Bx s={[w, 0.4, d]} p={[0, 0.58, 0]} m={M.veneer()} />
-      <Bx s={[w - 0.02, 0.005, 0.01]} p={[0, 0.58, d / 2 + 0.003]} m={M.solid('#4a3320', 0.8)} />
-      <Bx s={[w - 0.02, 0.005, 0.01]} p={[0, 0.42, d / 2 + 0.003]} m={M.solid('#4a3320', 0.8)} />
+      <Bx s={[w - 0.02, 0.005, 0.008]} p={[0, 0.58, d / 2 + 0.006]} m={M.solid('#4a3320', 0.8)} />
+      <Bx s={[w - 0.02, 0.005, 0.008]} p={[0, 0.42, d / 2 + 0.006]} m={M.solid('#4a3320', 0.8)} />
       {/* top + vessel basin */}
       <Bx s={[w + 0.03, 0.035, d + 0.04]} p={[0, 0.795, 0.0]} m={M.porcelain()} />
       <Bx s={[0.56, 0.13, 0.38]} p={[0.0, 0.88, 0.02]} m={M.porcelain()} round={0.035} />
-      <Bx s={[0.46, 0.01, 0.28]} p={[0, 0.944, 0.02]} m={M.solid('#cfd2d3', 0.1)} />
+      <Bx s={[0.46, 0.006, 0.28]} p={[0, 0.949, 0.02]} m={M.solid('#cfd2d3', 0.1)} />
       {/* tap */}
       <Cyl r={0.012} h={0.18} p={[0, 0.92, -0.17]} m={M.chrome()} seg={10} />
       <Cyl r={0.01} h={0.1} p={[0, 1.0, -0.12]} rot={[Math.PI / 2, 0, 0]} m={M.chrome()} seg={10} />
@@ -260,7 +262,7 @@ export function LEDMirror(p: FurnitureProps) {
   return (
     <G p={[0, y + h / 2, 0]}>
       <Bx s={[w + 0.05, h + 0.05, 0.02]} p={[0, 0, 0.012]} m={M.ledGlow()} round={0.05} shadow={false} />
-      <Bx s={[w, h, 0.012]} p={[0, 0, 0.026]} m={M.mirror()} round={0.04} shadow={false} />
+      <Bx s={[w, h, 0.012]} p={[0, 0, 0.03]} m={M.mirror()} round={0.04} shadow={false} />
     </G>
   )
 }
@@ -281,9 +283,9 @@ export function WC() {
 export function FlushPlate() {
   return (
     <G p={[0, 1.0, 0]}>
-      <Bx s={[0.22, 0.16, 0.014]} p={[0, 0, 0.007]} m={M.chrome()} round={0.01} />
-      <Cyl r={0.025} h={0.006} p={[-0.04, 0, 0.016]} rot={[Math.PI / 2, 0, 0]} m={M.solid('#cfd2d3', 0.1, 1)} seg={20} />
-      <Cyl r={0.018} h={0.006} p={[0.045, 0, 0.016]} rot={[Math.PI / 2, 0, 0]} m={M.solid('#cfd2d3', 0.1, 1)} seg={20} />
+      <Bx s={[0.22, 0.16, 0.014]} p={[0, 0, 0.011]} m={M.chrome()} round={0.01} />
+      <Cyl r={0.025} h={0.006} p={[-0.04, 0, 0.022]} rot={[Math.PI / 2, 0, 0]} m={M.solid('#cfd2d3', 0.1, 1)} seg={20} />
+      <Cyl r={0.018} h={0.006} p={[0.045, 0, 0.022]} rot={[Math.PI / 2, 0, 0]} m={M.solid('#cfd2d3', 0.1, 1)} seg={20} />
     </G>
   )
 }

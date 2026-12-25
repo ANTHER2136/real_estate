@@ -18,6 +18,7 @@ export default function InteriorHud() {
   const playing = useAppStore((s) => s.guidedPlaying)
   const showRef = useAppStore((s) => s.showReference)
   const bath = useAppStore((s) => s.bathFinish)
+  const emptyRoom = useAppStore((s) => s.emptyRoom)
   const reduced = useAppStore((s) => s.reducedMotion)
   const st = useAppStore.getState
   const layout = useMemo(() => (type ? getInterior(type.interiorId) : null), [type])
@@ -55,15 +56,26 @@ export default function InteriorHud() {
       {/* ─── TOP HUD (compact & non-overlapping on mobile, full cards on desktop) ─── */}
       <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-6">
         <div className="panel pointer-events-auto max-w-[48%] px-3 py-2 sm:max-w-xs md:max-w-none md:px-4 md:py-3">
-          <div className="eyebrow truncate !text-[0.58rem] md:!text-[0.68rem]">Apt {apt.number} · {type.name}</div>
+          <div className="eyebrow truncate !text-[0.58rem] md:!text-[0.68rem]">
+            Apt {apt.number} · {type.name}{emptyRoom && interiorMode === '3d' ? ' · Empty shell' : ''}
+          </div>
           <div className="serif truncate text-lg leading-tight md:text-2xl">{room?.name ?? 'Entrance'}</div>
-          {station && <p className="mt-1 hidden max-w-xs text-xs text-white/65 md:block">{station.caption}</p>}
+          {station && (
+            <p className="mt-1 hidden max-w-xs text-xs text-white/65 md:block">
+              {emptyRoom && interiorMode === '3d'
+                ? 'Unfurnished bare shell — inspect raw room dimensions, floors, windows, and lighting.'
+                : station.caption}
+            </p>
+          )}
         </div>
 
         <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5 text-[0.65rem] md:gap-2 md:text-xs">
           <button
             className="btn !bg-[#14110e]/85 !px-2.5 !py-1.5 backdrop-blur-md md:!px-3 md:!py-2"
-            onClick={() => st().set({ interiorMode: interiorMode === 'pano' ? '3d' : 'pano' })}
+            onClick={() => {
+              const nextMode = interiorMode === 'pano' ? '3d' : 'pano'
+              st().set({ interiorMode: nextMode, ...(nextMode === 'pano' ? { emptyRoom: false } : {}) })
+            }}
           >
             <span className="md:hidden">{interiorMode === 'pano' ? '3D Walk' : '360° Photo'}</span>
             <span className="hidden md:inline">{interiorMode === 'pano' ? '3D Free Walk (WASD)' : '360° Photorealistic'}</span>
@@ -125,13 +137,30 @@ export default function InteriorHud() {
           ))}
         </div>
 
-        {/* Walk mode + Reference + Bathroom finish bar */}
+        {/* Walk mode + Furnished/Empty Room + Reference + Bathroom finish bar */}
         <div className="no-scrollbar pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto text-[0.68rem] md:flex-wrap md:justify-center md:text-xs">
           {(['guided', 'free', 'scroll'] as const).map((m) => (
             <button key={m} onClick={() => st().setWalkMode(m)} className={`shrink-0 border px-2.5 py-1.5 capitalize backdrop-blur-md md:px-3 ${mode === m ? 'border-white/60 bg-white/15 font-medium' : 'border-white/15 bg-black/55'}`}>
               {m === 'scroll' ? 'Scroll tour' : m === 'free' ? 'Free explore' : 'Guided'}
             </button>
           ))}
+          <div className="flex shrink-0 items-center" role="group" aria-label="Room furnishing">
+            <button
+              onClick={() => st().set({ emptyRoom: false })}
+              aria-pressed={!emptyRoom}
+              className={`border px-2.5 py-1.5 backdrop-blur-md md:px-3 ${!emptyRoom ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]' : 'border-white/15 bg-black/55 text-white/80'}`}
+            >
+              Furnished
+            </button>
+            <button
+              onClick={() => st().set({ emptyRoom: true, interiorMode: '3d' })}
+              aria-pressed={emptyRoom}
+              className={`border border-l-0 px-2.5 py-1.5 backdrop-blur-md md:px-3 ${emptyRoom ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]' : 'border-white/15 bg-black/55 text-white/80'}`}
+              title="Hide all furniture and interior objects to inspect the empty room shell"
+            >
+              Empty room
+            </button>
+          </div>
           {refAsset && (
             <button className="shrink-0 border border-white/15 bg-black/55 px-2.5 py-1.5 backdrop-blur-md md:px-3" onClick={() => st().set({ showReference: !showRef })}>
               {showRef ? 'Hide ref' : 'Compare ref'}

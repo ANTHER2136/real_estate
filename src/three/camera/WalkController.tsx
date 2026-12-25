@@ -73,7 +73,7 @@ export default function WalkController({ layout, collision }: { layout: Interior
     walk.fov = 68
     lookTarget.current = { yaw: walk.yaw, pitch: walk.pitch }
     vel.current = { x: 0, z: 0 }
-    cam.fov = walk.fov; cam.near = 0.05; cam.updateProjectionMatrix()
+    cam.fov = walk.fov; cam.near = 0.12; cam.far = 450; cam.updateProjectionMatrix()
     cam.position.set(INTERIOR_ORIGIN[0] + walk.x, walk.eye, INTERIOR_ORIGIN[2] + walk.z)
     cam.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ')
     useAppStore.getState().set({
@@ -83,8 +83,20 @@ export default function WalkController({ layout, collision }: { layout: Interior
         target: [layout.spawn.look[0], walk.eye, layout.spawn.look[1]],
       },
     })
-    return () => { nav.current = null; walk.moving = false }
+    return () => {
+      nav.current = null
+      walk.moving = false
+      cam.near = 0.3; cam.far = 3000; cam.updateProjectionMatrix()
+    }
   }, [camera, layout])
+
+  // When collision bounds change (e.g. toggling Empty Room -> Furnished), gently push player clear of newly restored furniture
+  useEffect(() => {
+    if (walk.moving) return
+    const [nx, nz] = collision.move([walk.x, walk.z], [0, 0])
+    walk.x = nx
+    walk.z = nz
+  }, [collision])
 
   // Navigation API used by UI buttons & guided tour
   useEffect(() => {

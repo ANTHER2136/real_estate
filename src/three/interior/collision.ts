@@ -42,7 +42,8 @@ function push(b: Box, x: number, z: number, r: number): [number, number] | null 
   return [wx * pen, wz * pen]
 }
 
-export function buildCollision(layout: InteriorLayout): Collision {
+export function buildCollision(layout: InteriorLayout, opts?: { includeFurniture?: boolean }): Collision {
+  const includeFurniture = opts?.includeFurniture ?? true
   const boxes: Box[] = []
   const built = buildWalls(layout)
 
@@ -63,19 +64,21 @@ export function buildCollision(layout: InteriorLayout): Collision {
     const cx = (w.from[0] + w.to[0]) / 2, cz = (w.from[1] + w.to[1]) / 2
     boxes.push(mkBox(cx, cz, Math.abs(w.to[0] - w.from[0]) + w.thickness, Math.abs(w.to[1] - w.from[1]) + w.thickness))
   }
-  for (const f of layout.furniture) {
-    if (!f.blocks || f.blocks[0] <= 0 || f.blocks[1] <= 0) continue
-    const rot = f.rot ?? 0
-    const [bw, bd] = f.blocks
-    // KitchenRun & Peninsula are corner-anchored (extend [0..+w, 0..+d] in local space), unlike centre-anchored furniture.
-    if (f.type === 'KitchenRun' || f.type === 'Peninsula') {
-      const cos = Math.cos(rot), sin = Math.sin(rot)
-      const lx = bw / 2, lz = bd / 2
-      const cx = f.pos[0] + lx * cos + lz * sin
-      const cz = f.pos[1] - lx * sin + lz * cos
-      boxes.push(mkBox(cx, cz, bw, bd, rot))
-    } else {
-      boxes.push(mkBox(f.pos[0], f.pos[1], bw, bd, rot))
+  if (includeFurniture) {
+    for (const f of layout.furniture) {
+      if (!f.blocks || f.blocks[0] <= 0 || f.blocks[1] <= 0) continue
+      const rot = f.rot ?? 0
+      const [bw, bd] = f.blocks
+      // KitchenRun & Peninsula are corner-anchored (extend [0..+w, 0..+d] in local space), unlike centre-anchored furniture.
+      if (f.type === 'KitchenRun' || f.type === 'Peninsula') {
+        const cos = Math.cos(rot), sin = Math.sin(rot)
+        const lx = bw / 2, lz = bd / 2
+        const cx = f.pos[0] + lx * cos + lz * sin
+        const cz = f.pos[1] - lx * sin + lz * cos
+        boxes.push(mkBox(cx, cz, bw, bd, rot))
+      } else {
+        boxes.push(mkBox(f.pos[0], f.pos[1], bw, bd, rot))
+      }
     }
   }
 

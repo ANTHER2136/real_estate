@@ -16,6 +16,7 @@ useTexture.preload('/assets/reference/backdrop-city.webp')
 interface Props {
   layout: InteriorLayout
   bathFinish: 'terrazzo' | 'white'
+  emptyRoom: boolean
   showHotspots: boolean
   quality: 'high' | 'low'
   onGoto: (stationId: string) => void
@@ -23,7 +24,7 @@ interface Props {
 
 const remap = (k: string, bath: 'terrazzo' | 'white') => (bath === 'white' && k === 'tile-beige' ? 'tile-white' : k)
 
-export default function Interior({ layout, bathFinish, showHotspots, quality, onGoto }: Props) {
+export default function Interior({ layout, bathFinish, emptyRoom, showHotspots, quality, onGoto }: Props) {
   const built = useMemo(() => buildWalls(layout), [layout])
   const H = layout.wallHeight
   const cx = layout.size[0] / 2, cz = layout.size[1] / 2
@@ -31,9 +32,11 @@ export default function Interior({ layout, bathFinish, showHotspots, quality, on
   return (
     <group position={INTERIOR_ORIGIN}>
       <Shell layout={layout} built={built} bathFinish={bathFinish} />
-      {built.openings.map((o, i) => <OpeningHardware key={i} o={o} H={H} />)}
+      {built.openings.map((o, i) => <OpeningHardware key={i} o={o} H={H} emptyRoom={emptyRoom} />)}
 
       {layout.furniture.map((f) => {
+        // In Empty Room mode, keep only permanent architectural wall finishes (e.g. bathroom tiles)
+        if (emptyRoom && f.type !== 'FinishPanel') return null
         const C = furnitureRegistry[f.type]
         if (!C) return null
         // quality gate: furniture-mounted point lights are a big fragment cost on weak GPUs
@@ -49,7 +52,7 @@ export default function Interior({ layout, bathFinish, showHotspots, quality, on
 
       <DownlightDiscs layout={layout} />
       <CeilingCove layout={layout} />
-      <InteriorLights layout={layout} quality={quality} cx={cx} cz={cz} />
+      <InteriorLights layout={layout} quality={quality} emptyRoom={emptyRoom} cx={cx} cz={cz} />
       <Suspense fallback={null}>
         <Outdoor layout={layout} />
       </Suspense>
@@ -82,7 +85,11 @@ function Shell({ layout, built, bathFinish }: { layout: InteriorLayout; built: R
     const faces: [string, string, string, string, string, string] = p.axis === 'x'
       ? ['paint', 'paint', 'paint', 'paint', f[1], f[0]]
       : [f[1], f[0], 'paint', 'paint', 'paint', 'paint']
-    const geo = worldBox(p.w, p.h, p.d, [p.cx, p.cy, p.cz], faces)
+    // Trim interior partitions by 2mm on length & height so T-junctions & ceilings never z-fight
+    const w = !p.exterior && p.axis === 'x' ? Math.max(0.01, p.w - 0.004) : p.w
+    const d = !p.exterior && p.axis === 'z' ? Math.max(0.01, p.d - 0.004) : p.d
+    const h = !p.exterior ? Math.max(0.01, p.h - 0.003) : p.h
+    const geo = worldBox(w, h, d, [p.cx, p.cy, p.cz], faces)
     const mats = faces.map((k) => finishMaterial(k as FinishKey))
     return { i, p, geo, mats }
   }), [built, bathFinish])
@@ -90,27 +97,32 @@ function Shell({ layout, built, bathFinish }: { layout: InteriorLayout; built: R
   return (
     <group>
       {floors.map((f) => <mesh key={f.id} geometry={f.geo} material={f.mat} receiveShadow />)}
+      {/* Exact non-overlapping room ceiling slabs (eliminates coplanar ceiling z-fighting across room seams) */}
       {ceilings.map((c) => (
         <mesh key={c.id} position={[c.x, H + 0.1, c.z]} material={M.ceiling()} castShadow receiveShadow>
-          <boxGeometry args={[c.w + 0.3, 0.2, c.d + 0.3]} />
+          <boxGeometry args={[c.w, 0.2, c.d]} />
         </mesh>
       ))}
+      {/* Single light-tight roof cap slightly above the room ceilings so no daylight leaks through wall tops */}
+      <mesh position={[layout.size[0] / 2, H + 0.215, layout.size[1] / 2]} material={M.ceiling()} castShadow>
+        <boxGeometry args={[layout.size[0] + 0.6, 0.04, layout.size[1] + 0.6]} />
+      </mesh>
       {pieces.map(({ i, p, geo, mats }) => (
         <mesh key={i} geometry={geo} material={mats} position={[p.cx, p.cy, p.cz]} castShadow receiveShadow />
       ))}
-      {/* skirting on painted faces */}
+      {/* skirting on painted faces (inset slightly from ends & offset off wall/floor to prevent corner z-fighting) */}
       {pieces.filter(({ p }) => p.kind === 'solid').flatMap(({ i, p }) => {
         const out: ReactNode[] = []
-        const len = p.axis === 'x' ? p.w : p.d
+        const len = Math.max(0.04, (p.axis === 'x' ? p.w : p.d) - 0.03)
         ;([0, 1] as const).forEach((side) => {
           const key = remap(p.finish[side], bathFinish)
           if (key !== 'paint') return
           const n = side === 0 ? -1 : 1
-          const off = p.axis === 'x' ? p.d / 2 + 0.007 : p.w / 2 + 0.007
+          const off = (p.axis === 'x' ? p.d / 2 : p.w / 2) + 0.009
           out.push(
             <mesh key={`${i}-${side}`} material={M.trim()} receiveShadow
-              position={p.axis === 'x' ? [p.cx, 0.05, p.cz + n * off] : [p.cx + n * off, 0.05, p.cz]}>
-              <boxGeometry args={p.axis === 'x' ? [len, 0.1, 0.014] : [0.014, 0.1, len]} />
+              position={p.axis === 'x' ? [p.cx, 0.052, p.cz + n * off] : [p.cx + n * off, 0.052, p.cz]}>
+              <boxGeometry args={p.axis === 'x' ? [len, 0.098, 0.014] : [0.014, 0.098, len]} />
             </mesh>,
           )
         })
@@ -118,7 +130,7 @@ function Shell({ layout, built, bathFinish }: { layout: InteriorLayout; built: R
       })}
       {built.corners.map((c, i) => (
         <mesh key={i} position={[c.cx, H / 2, c.cz]} material={M.stucco()} castShadow receiveShadow>
-          <boxGeometry args={[c.w, H, c.d]} />
+          <boxGeometry args={[Math.max(0.01, c.w - 0.004), H - 0.002, Math.max(0.01, c.d - 0.004)]} />
         </mesh>
       ))}
       {/* railings */}
@@ -148,7 +160,7 @@ function Railing({ w }: { w: InteriorLayout['walls'][number] }) {
 }
 
 // ───────────────────────── doors / sliding doors / windows
-function OpeningHardware({ o, H }: { o: Placed; H: number }) {
+function OpeningHardware({ o, H, emptyRoom }: { o: Placed; H: number; emptyRoom: boolean }) {
   const { opening: op, wall: w, axis, sill, head, width: W, t } = o
   const f = w.finish ?? ['paint', 'paint']
   // sign of the wall-normal that points to the INTERIOR face (local +z = south for x-walls, west for z-walls)
@@ -177,7 +189,7 @@ function OpeningHardware({ o, H }: { o: Placed; H: number }) {
             <group position={[-W / 2 + 0.015, 0, 0]} rotation-y={closed ? 0 : -1.52 * swing}>
               <Bx s={[lw, lh, 0.042]} p={[lw / 2, lh / 2 + 0.01, 0]} m={leafMat} />
               {!closed && [0.62, 1.45].map((y, i) => (
-                <Bx key={i} s={[lw - 0.22, i ? 0.62 : 0.7, 0.008]} p={[lw / 2, y + (i ? 0.06 : 0.04), 0.024]} m={M.trim()} />
+                <Bx key={i} s={[lw - 0.22, i ? 0.62 : 0.7, 0.008]} p={[lw / 2, y + (i ? 0.06 : 0.04), 0.027]} m={M.trim()} />
               ))}
               {/* lever handle on both faces */}
               {[-1, 1].map((s) => (
@@ -199,26 +211,27 @@ function OpeningHardware({ o, H }: { o: Placed; H: number }) {
         const ph = head - sill - 2 * bar
         const Panel = ({ x, z, handle }: { x: number; z: number; handle?: 'l' | 'r' }) => (
           <group position={[x, sill + bar + ph / 2, z]}>
-            <mesh material={M.glass()}><boxGeometry args={[pw - 0.08, ph - 0.08, 0.008]} /></mesh>
+            <mesh material={M.glass()}><boxGeometry args={[pw - 0.1, ph - 0.11, 0.008]} /></mesh>
             <Bx s={[pw, 0.05, 0.035]} p={[0, ph / 2 - 0.025, 0]} m={M.charcoal()} />
             <Bx s={[pw, 0.06, 0.035]} p={[0, -ph / 2 + 0.03, 0]} m={M.charcoal()} />
-            <Bx s={[0.05, ph, 0.035]} p={[-pw / 2 + 0.025, 0, 0]} m={M.charcoal()} />
-            <Bx s={[0.05, ph, 0.035]} p={[pw / 2 - 0.025, 0, 0]} m={M.charcoal()} />
+            {/* vertical stiles butt cleanly between top & bottom rails (zero corner z-fighting) */}
+            <Bx s={[0.05, ph - 0.112, 0.035]} p={[-pw / 2 + 0.025, 0.005, 0]} m={M.charcoal()} />
+            <Bx s={[0.05, ph - 0.112, 0.035]} p={[pw / 2 - 0.025, 0.005, 0]} m={M.charcoal()} />
             {handle && <Bx s={[0.022, 0.32, 0.03]} p={[handle === 'l' ? -pw / 2 + 0.06 : pw / 2 - 0.06, 0, 0.04]} m={M.black()} />}
           </group>
         )
         return (
           <>
-            <Bx s={[bar, head - sill, d]} p={[-W / 2 + bar / 2, (sill + head) / 2, 0]} m={M.charcoal()} />
-            <Bx s={[bar, head - sill, d]} p={[W / 2 - bar / 2, (sill + head) / 2, 0]} m={M.charcoal()} />
+            <Bx s={[bar, head - sill - bar - 0.032, d]} p={[-W / 2 + bar / 2, (sill + head) / 2 - 0.015, 0]} m={M.charcoal()} />
+            <Bx s={[bar, head - sill - bar - 0.032, d]} p={[W / 2 - bar / 2, (sill + head) / 2 - 0.015, 0]} m={M.charcoal()} />
             <Bx s={[W, bar, d]} p={[0, head - bar / 2, 0]} m={M.charcoal()} />
             <Bx s={[W, 0.03, d]} p={[0, sill + 0.015, 0]} m={M.charcoal()} />
             {/* open balcony slider: 2 right panels neatly stacked so the left-centre walkway is wide open */}
             <Panel x={-W / 2 + bar + pw / 2} z={-0.03} handle="r" />
             <Panel x={W / 2 - bar - pw / 2 - 0.02} z={0.03} handle="l" />
             <Panel x={W / 2 - bar - pw / 2 - 0.08} z={-0.03} handle="l" />
-            {/* floor-to-ceiling pleated sheer linen drapes flanking the balcony slider */}
-            {[-1, 1].map((side) => (
+            {/* floor-to-ceiling pleated sheer linen drapes flanking the balcony slider (hidden in Empty Room mode) */}
+            {!emptyRoom && [-1, 1].map((side) => (
               <group key={side} position={[side * (W / 2 + 0.08), (H - 0.04) / 2, interior * (t / 2 + 0.08)]}>
                 {[0, 1, 2, 3].map((fold) => (
                   <mesh key={fold} position={[-side * fold * 0.06, 0, fold % 2 ? 0.016 : -0.016]} receiveShadow>
@@ -238,19 +251,19 @@ function OpeningHardware({ o, H }: { o: Placed; H: number }) {
         return (
           <>
             <group position={[0, 0, 0]}>
-              <mesh position={[0, (sill + head) / 2, 0]} material={M.glass()}><boxGeometry args={[W - 0.1, wh - 0.1, 0.012]} /></mesh>
+              <mesh position={[0, (sill + head) / 2, 0]} material={M.glass()}><boxGeometry args={[W - 0.11, wh - 0.11, 0.012]} /></mesh>
               <Bx s={[W, bar, t * 0.6]} p={[0, head - bar / 2, 0]} m={M.white()} />
               <Bx s={[W, bar, t * 0.6]} p={[0, sill + bar / 2, 0]} m={M.white()} />
-              <Bx s={[bar, wh, t * 0.6]} p={[-W / 2 + bar / 2, (sill + head) / 2, 0]} m={M.white()} />
-              <Bx s={[bar, wh, t * 0.6]} p={[W / 2 - bar / 2, (sill + head) / 2, 0]} m={M.white()} />
-              {two && <Bx s={[0.07, wh, t * 0.6]} p={[0, (sill + head) / 2, 0]} m={M.white()} />}
+              <Bx s={[bar, wh - bar * 2 - 0.002, t * 0.6]} p={[-W / 2 + bar / 2, (sill + head) / 2, 0]} m={M.white()} />
+              <Bx s={[bar, wh - bar * 2 - 0.002, t * 0.6]} p={[W / 2 - bar / 2, (sill + head) / 2, 0]} m={M.white()} />
+              {two && <Bx s={[0.07, wh - bar * 2 - 0.002, t * 0.6]} p={[0, (sill + head) / 2, 0]} m={M.white()} />}
               {/* tilt-turn handle */}
               <Bx s={[0.02, 0.1, 0.03]} p={[two ? 0.06 : W / 2 - 0.09, (sill + head) / 2, interior * 0.03]} m={M.steel()} />
             </group>
             {/* inner reveal + stone sill */}
-            <Bx s={[W + 0.12, 0.03, 0.14]} p={[0, sill - 0.005, interior * (t / 2 + 0.03)]} m={M.stone()} />
-            <Bx s={[0.03, wh, t]} p={[-W / 2 - 0.015, (sill + head) / 2, 0]} m={M.paint()} />
-            <Bx s={[0.03, wh, t]} p={[W / 2 + 0.015, (sill + head) / 2, 0]} m={M.paint()} />
+            <Bx s={[W + 0.12, 0.03, 0.14]} p={[0, sill - 0.016, interior * (t / 2 + 0.03)]} m={M.stone()} />
+            <Bx s={[0.03, wh - 0.004, t - 0.004]} p={[-W / 2 - 0.015, (sill + head) / 2, 0]} m={M.paint()} />
+            <Bx s={[0.03, wh - 0.004, t - 0.004]} p={[W / 2 + 0.015, (sill + head) / 2, 0]} m={M.paint()} />
           </>
         )
       })()}
@@ -270,16 +283,16 @@ function CeilingCove({ layout }: { layout: InteriorLayout }) {
   const y = layout.wallHeight - 0.045
   return (
     <group position={[cx, y, cz]}>
-      {/* dropped perimeter bulkhead frame */}
-      <Bx s={[w + 0.14, 0.08, 0.07]} p={[0, 0, -d / 2]} m={M.ceiling()} shadow={false} />
-      <Bx s={[w + 0.14, 0.08, 0.07]} p={[0, 0, d / 2]} m={M.ceiling()} shadow={false} />
-      <Bx s={[0.07, 0.08, d]} p={[-w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
-      <Bx s={[0.07, 0.08, d]} p={[w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
+      {/* dropped perimeter bulkhead frame (side bars butt cleanly between front/back bars — zero corner overlap) */}
+      <Bx s={[w + 0.07, 0.08, 0.07]} p={[0, 0, -d / 2]} m={M.ceiling()} shadow={false} />
+      <Bx s={[w + 0.07, 0.08, 0.07]} p={[0, 0, d / 2]} m={M.ceiling()} shadow={false} />
+      <Bx s={[0.07, 0.08, Math.max(0.1, d - 0.072)]} p={[-w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
+      <Bx s={[0.07, 0.08, Math.max(0.1, d - 0.072)]} p={[w / 2, 0, 0]} m={M.ceiling()} shadow={false} />
       {/* warm recessed LED cove strips */}
-      <Bx s={[w - 0.06, 0.012, 0.014]} p={[0, 0.015, -d / 2 + 0.04]} m={M.ledGlow()} shadow={false} />
-      <Bx s={[w - 0.06, 0.012, 0.014]} p={[0, 0.015, d / 2 - 0.04]} m={M.ledGlow()} shadow={false} />
-      <Bx s={[0.014, 0.012, d - 0.06]} p={[-w / 2 + 0.04, 0.015, 0]} m={M.ledGlow()} shadow={false} />
-      <Bx s={[0.014, 0.012, d - 0.06]} p={[w / 2 - 0.04, 0.015, 0]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[w - 0.08, 0.012, 0.014]} p={[0, 0.015, -d / 2 + 0.045]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[w - 0.08, 0.012, 0.014]} p={[0, 0.015, d / 2 - 0.045]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[0.014, 0.012, Math.max(0.1, d - 0.1)]} p={[-w / 2 + 0.045, 0.015, 0]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[0.014, 0.012, Math.max(0.1, d - 0.1)]} p={[w / 2 - 0.045, 0.015, 0]} m={M.ledGlow()} shadow={false} />
     </group>
   )
 }
@@ -290,7 +303,7 @@ function DownlightDiscs({ layout }: { layout: InteriorLayout }) {
   return (
     <>
       {pts.map((l, i) => (
-        <group key={i} position={[l.pos[0], layout.wallHeight - 0.004, l.pos[2]]}>
+        <group key={i} position={[l.pos[0], layout.wallHeight - 0.008, l.pos[2]]}>
           {/* brushed metal recessed trim bezel */}
           <mesh rotation={[Math.PI / 2, 0, 0]} material={M.steel()}>
             <ringGeometry args={[0.048, 0.068, 24]} />
@@ -305,7 +318,7 @@ function DownlightDiscs({ layout }: { layout: InteriorLayout }) {
   )
 }
 
-function InteriorLights({ layout, quality, cx, cz }: { layout: InteriorLayout; quality: 'high' | 'low'; cx: number; cz: number }) {
+function InteriorLights({ layout, quality, emptyRoom, cx, cz }: { layout: InteriorLayout; quality: 'high' | 'low'; emptyRoom: boolean; cx: number; cz: number }) {
   const target = useMemo(() => new THREE.Object3D(), [])
   target.position.set(cx, 0, cz)
   const mapRes = quality === 'high' ? 2048 : 1024
@@ -319,10 +332,11 @@ function InteriorLights({ layout, quality, cx, cz }: { layout: InteriorLayout; q
         <Lightformer form="rect" intensity={1.1} color="#fff7ea" position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={[18, 18, 1]} />
         <Lightformer form="rect" intensity={0.65} color="#bfa889" position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[18, 18, 1]} />
       </Environment>
-      {/* baked single-frame global contact shadows grounding every sofa, table, rug, bed, plant & cabinet */}
+      {/* baked single-frame global contact shadows — remounts cleanly on emptyRoom toggle so no ghost shadows remain */}
       <ContactShadows
-        position={[cx, 0.005, cz]}
-        opacity={0.52}
+        key={`${layout.id}-${emptyRoom ? 'empty' : 'furnished'}`}
+        position={[cx, 0.002, cz]}
+        opacity={0.48}
         scale={span}
         blur={2.1}
         far={2.6}

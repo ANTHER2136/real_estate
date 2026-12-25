@@ -107,13 +107,14 @@ function InteriorScene({ lowGpu }: { lowGpu: boolean }) {
   const apt = useAppStore(selectApartmentObj)
   const type = useAppStore(selectTypeObj)
   const bathFinish = useAppStore((s) => s.bathFinish)
+  const emptyRoom = useAppStore((s) => s.emptyRoom)
   const walkMode = useAppStore((s) => s.walkMode)
   const interiorMode = useAppStore((s) => s.interiorMode)
   const stationId = useAppStore((s) => s.stationId)
   const stationSeq = useAppStore((s) => s.stationSeq)
   const playing = useAppStore((s) => s.guidedPlaying)
   const layout = useMemo(() => (type ? getInterior(type.interiorId) : null), [type])
-  const collision = useMemo(() => (layout ? buildCollision(layout) : null), [layout])
+  const collision = useMemo(() => (layout ? buildCollision(layout, { includeFurniture: !emptyRoom }) : null), [layout, emptyRoom])
   const timer = useRef<number | null>(null)
 
   // walk to whichever station the UI selects (stationSeq ensures re-clicking a room after free-walking still triggers)
@@ -147,6 +148,7 @@ function InteriorScene({ lowGpu }: { lowGpu: boolean }) {
       <Interior
         layout={layout}
         bathFinish={bathFinish}
+        emptyRoom={emptyRoom}
         showHotspots={walkMode === 'free'}
         quality={lowGpu ? 'low' : 'high'}
         onGoto={(id) => useAppStore.getState().goStation(id)}

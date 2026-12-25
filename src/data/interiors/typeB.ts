@@ -66,7 +66,7 @@ export const typeB: InteriorLayout = {
     // ——— Kitchen
     { id: 'fridge', type: 'Fridge', pos: [6.05, 0.47], blocks: [0.7, 0.7] },
     { id: 'k-back', type: 'KitchenRun', pos: [6.4, 0.115], props: { items: [['cab', 0.5], ['oven', 0.6], ['cab', 0.4], ['sink', 0.585]], uppers: [['cab', 0.5], ['hood', 0.6], ['cab', 0.4], ['cab', 0.585]] }, blocks: [2.085, 0.6] },
-    { id: 'k-ret', type: 'KitchenRun', pos: [8.485, 0.715], rot: -Math.PI / 2, props: { items: [['cab', 0.6], ['cab', 0.585]], uppers: [['cab', 0.6], ['cab', 0.585]], upperDepth: 0.33 }, blocks: [1.185, 0.6] },
+    { id: 'k-ret', type: 'KitchenRun', pos: [8.485, 0.755], rot: -Math.PI / 2, props: { items: [['cab', 0.54], ['cab', 0.54]], uppers: [['cab', 0.54], ['cab', 0.54]], upperDepth: 0.33 }, blocks: [1.08, 0.6] },
     { id: 'k-pen', type: 'Peninsula', pos: [6.4, 1.9], props: { len: 2.085 }, blocks: [2.085, 0.9] },
     { id: 'stool-1', type: 'Stool', pos: [6.95, 2.86], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.38, 0.38] },
     { id: 'stool-2', type: 'Stool', pos: [7.7, 2.86], rot: Math.PI, props: { seat: 'rattan' }, blocks: [0.38, 0.38] },
@@ -83,10 +83,10 @@ export const typeB: InteriorLayout = {
     { id: 'bed-plant', type: 'Plant', pos: [0.28, 3.95], props: { kind: 'small', h: 0.28, pot: '#e2d9ca', y: 1.0 } },
     { id: 'blind', type: 'RomanBlind', pos: [0.125, 3.95], rot: Math.PI / 2, props: { w: 1.9, h: 1.2, y: 2.2 } },
     { id: 'basket', type: 'Basket', pos: [3.2, 5.7] },
-    { id: 'frame-b', type: 'Frame', pos: [0.125, 3.0], rot: Math.PI / 2, props: { w: 0.4, h: 0.5, y: 1.55, art: 'warm' } },
+    { id: 'frame-b', type: 'Frame', pos: [0.125, 5.55], rot: Math.PI / 2, props: { w: 0.4, h: 0.5, y: 1.55, art: 'warm' } },
     // ——— Bathroom
-    { id: 'p-t1', type: 'FinishPanel', pos: [10.685, 0.8], rot: -Math.PI / 2, props: { w: 1.37, h: 2.5, mat: 'terrazzo' } },
-    { id: 'p-t2', type: 'FinishPanel', pos: [9.95, 0.115], rot: 0, props: { w: 1.47, h: 2.5, mat: 'terrazzo' } },
+    { id: 'p-t1', type: 'FinishPanel', pos: [10.685, 0.82], rot: -Math.PI / 2, props: { w: 1.36, h: 2.5, mat: 'terrazzo' } },
+    { id: 'p-t2', type: 'FinishPanel', pos: [9.95, 0.115], rot: 0, props: { w: 1.43, h: 2.5, mat: 'terrazzo' } },
     { id: 'shower', type: 'Shower', pos: [9.97, 0.8], props: { cornerX: 10.685, cornerZ: 0.115, glassX: 9.25, glassZ: 1.5 }, blocks: [0, 0] },
     { id: 'sh-g1', type: 'Nothing', pos: [9.97, 1.5], blocks: [1.44, 0.05] },
     { id: 'sh-g2', type: 'Nothing', pos: [9.25, 0.55], blocks: [0.05, 0.9] },

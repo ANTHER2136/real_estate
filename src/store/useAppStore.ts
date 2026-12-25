@@ -49,6 +49,7 @@ interface AppState {
   fade: number // 0..1 full-screen fade (apartment entry/exit)
   joystick: { x: number; y: number }
   bathFinish: 'terrazzo' | 'white'
+  emptyRoom: boolean
 
   set: (p: Partial<AppState>) => void
   exploreBuilding: () => void
@@ -100,6 +101,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   fade: 0,
   joystick: { x: 0, y: 0 },
   bathFinish: 'terrazzo',
+  emptyRoom: false,
 
   set: (p) => set(p),
   bumpCamera: () => {
@@ -126,12 +128,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { selectedApartmentId, project } = get()
     const apt = project.apartments.find((a) => a.id === selectedApartmentId)
     if (!apt || apt.status === 'sold') return
-    set({ stage: 'entering', panel: 'none', interiorMode: '3d', walkMode: 'free' })
+    set({ stage: 'entering', panel: 'none', interiorMode: '3d', walkMode: 'free', emptyRoom: false })
   },
 
   exitInterior: (to) => {
     exitTarget.to = to
-    set({ stage: 'exiting', stationId: null, roomId: null, guidedPlaying: false })
+    set({ stage: 'exiting', stationId: null, roomId: null, guidedPlaying: false, emptyRoom: false })
   },
 
   backToBuilding: () => set({ stage: 'building', selectedFloor: null, selectedApartmentId: null, panel: 'none' }),

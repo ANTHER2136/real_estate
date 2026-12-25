@@ -23,8 +23,8 @@ export function Sofa(p: FurnitureProps) {
       {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
         <Cyl key={`${sx}${sz}`} r={0.025} h={0.1} p={[sx * (L / 2 - 0.12), 0.05, sz * (D / 2 - 0.12)]} m={M.black()} seg={8} />
       )))}
-      {/* plinth + seat deck */}
-      <Bx s={[L, 0.24, D]} p={[0, 0.22, 0]} m={dark} round={0.05} />
+      {/* plinth + seat deck (inset 6 mm from arm outer faces to prevent coplanar z-fighting) */}
+      <Bx s={[L - 0.012, 0.24, D - 0.012]} p={[0, 0.22, 0]} m={dark} round={0.05} />
       {/* seat cushions */}
       {Array.from({ length: n }, (_, i) => (
         <Bx key={i} s={[cw - 0.015, 0.17, D - 0.3]} p={[-L / 2 + cw * (i + 0.5), 0.425, 0.13]} m={mat} round={0.06} />
@@ -34,13 +34,13 @@ export function Sofa(p: FurnitureProps) {
         <Bx key={i} s={[cw - 0.015, 0.5, 0.26]} p={[-L / 2 + cw * (i + 0.5), 0.68, -D / 2 + 0.16]} r={[-0.12, 0, 0]} m={mat} round={0.09} />
       ))}
       {/* back shell */}
-      <Bx s={[L, 0.62, 0.12]} p={[0, 0.56, -D / 2 + 0.05]} m={dark} round={0.04} />
+      <Bx s={[L - 0.014, 0.62, 0.12]} p={[0, 0.56, -D / 2 + 0.06]} m={dark} round={0.04} />
       {/* arm opposite the chaise */}
       <Bx s={[0.17, 0.58, D]} p={[armSide * (L / 2 - 0.085), 0.48, 0]} m={mat} round={0.07} />
       {/* chaise */}
       {chaise && (
-        <G p={[side * (L / 2 - cw2 / 2), 0, D / 2 + chaiseLen / 2 - 0.02]}>
-          <Bx s={[cw2, 0.24, chaiseLen]} p={[0, 0.22, 0]} m={dark} round={0.05} />
+        <G p={[side * (L / 2 - cw2 / 2), 0, D / 2 + chaiseLen / 2 - 0.01]}>
+          <Bx s={[cw2 - 0.012, 0.24, chaiseLen - 0.012]} p={[0, 0.22, 0]} m={dark} round={0.05} />
           <Bx s={[cw2 - 0.02, 0.17, chaiseLen - 0.06]} p={[0, 0.425, 0]} m={mat} round={0.06} />
           <Bx s={[0.17, 0.42, chaiseLen]} p={[side * (cw2 / 2 - 0.085), 0.4, 0]} m={mat} round={0.07} />
           {[-1, 1].map((sx) => (
@@ -138,12 +138,13 @@ export function Rug(p: FurnitureProps) {
   const w = num(p.w, 2), d = num(p.d, 2.6)
   const color = str(p.color, '#b9a583')
   const geo = useMemo(() => {
-    const g = new THREE.BoxGeometry(w, 0.018, d)
+    const g = new THREE.BoxGeometry(w, 0.014, d)
     scaleUV(g, w / 0.7, d / 0.7)
     return g
   }, [w, d])
+  // sits cleanly above floor (y = 0) and ContactShadows (y = 0.002)
   return (
-    <mesh geometry={geo} material={M.rug(color)} position={[0, 0.009, 0]} receiveShadow castShadow={false} />
+    <mesh geometry={geo} material={M.rug(color)} position={[0, 0.012, 0]} receiveShadow castShadow={false} />
   )
 }
 
@@ -289,10 +290,10 @@ export function Frame(p: FurnitureProps) {
   const colors = art === 'sage' ? ['#d9d6c4', '#8fa07f', '#c7b697'] : ['#ead9c0', '#c98a5f', '#7f6e55']
   return (
     <G p={[0, y, 0]}>
-      <Bx s={[w, h, 0.03]} p={[0, 0, 0.015]} m={M.veneer()} />
-      <Bx s={[w - 0.06, h - 0.06, 0.005]} p={[0, 0, 0.032]} m={M.solid('#f1ece2', 0.9)} />
-      <Sph r={w * 0.18} p={[w * 0.05, h * 0.08, 0.036]} s={[1, 1, 0.04]} m={M.solid(colors[1], 0.9)} />
-      <Bx s={[w * 0.45, h * 0.12, 0.004]} p={[-w * 0.05, -h * 0.25, 0.036]} r={[0, 0, 0.2]} m={M.solid(colors[0] === '#d9d6c4' ? '#6f7f60' : colors[2], 0.9)} />
+      <Bx s={[w, h, 0.03]} p={[0, 0, 0.018]} m={M.veneer()} />
+      <Bx s={[w - 0.06, h - 0.06, 0.005]} p={[0, 0, 0.037]} m={M.solid('#f1ece2', 0.9)} />
+      <Sph r={w * 0.18} p={[w * 0.05, h * 0.08, 0.043]} s={[1, 1, 0.04]} m={M.solid(colors[1], 0.9)} />
+      <Bx s={[w * 0.45, h * 0.12, 0.004]} p={[-w * 0.05, -h * 0.25, 0.043]} r={[0, 0, 0.2]} m={M.solid(colors[0] === '#d9d6c4' ? '#6f7f60' : colors[2], 0.9)} />
     </G>
   )
 }
@@ -313,7 +314,7 @@ export function CoatHooks() {
   // wall at local z = 0, hooks protrude toward +z
   return (
     <G>
-      <Bx s={[0.5, 0.08, 0.02]} p={[0, 1.65, 0.01]} m={M.veneer()} />
+      <Bx s={[0.5, 0.08, 0.02]} p={[0, 1.65, 0.014]} m={M.veneer()} />
       {[-0.18, -0.06, 0.06, 0.18].map((x) => <Cyl key={x} r={0.007} h={0.06} p={[x, 1.65, 0.05]} rot={[Math.PI / 2, 0, 0]} m={M.black()} seg={6} />)}
       {/* a linen coat + tote */}
       <Bx s={[0.3, 0.8, 0.08]} p={[-0.05, 1.22, 0.08]} r={[0, 0, 0.03]} m={M.fabric('#b8a88c')} round={0.03} />

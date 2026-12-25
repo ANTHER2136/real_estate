@@ -25,29 +25,29 @@ export function KitchenRun(p: FurnitureProps) {
         <Bx s={[w - 0.004, 0.76, 0.58]} p={[0, 0.48, 0.3]} m={M.graphite()} />
         {kind === 'oven' ? (
           <>
-            <Bx s={[w - 0.012, 0.18, 0.02]} p={[0, 0.75, 0.6]} m={M.graphite()} />
+            <Bx s={[w - 0.012, 0.18, 0.02]} p={[0, 0.76, 0.602]} m={M.graphite()} />
             <Bx s={[w - 0.04, 0.5, 0.025]} p={[0, 0.4, 0.605]} m={M.blackSteel()} />
-            <Bx s={[w - 0.16, 0.3, 0.01]} p={[0, 0.4, 0.62]} m={M.tv()} />
-            <Cyl r={0.008} h={w - 0.14} p={[0, 0.6, 0.64]} rot={[0, 0, Math.PI / 2]} m={M.steel()} seg={8} />
-            <Bx s={[w - 0.1, 0.04, 0.02]} p={[0, 0.66, 0.62]} m={M.tv()} />
+            <Bx s={[w - 0.16, 0.3, 0.01]} p={[0, 0.4, 0.624]} m={M.tv()} />
+            <Cyl r={0.008} h={w - 0.14} p={[0, 0.6, 0.642]} rot={[0, 0, Math.PI / 2]} m={M.steel()} seg={8} />
+            <Bx s={[w - 0.1, 0.04, 0.01]} p={[0, 0.67, 0.624]} m={M.tv()} />
           </>
         ) : (
           <>
-            <Bx s={[w - 0.012, 0.34, 0.02]} p={[0, 0.7, 0.6]} m={M.graphite()} />
-            <Bx s={[w - 0.012, 0.37, 0.02]} p={[0, 0.34, 0.6]} m={M.graphite()} />
-            <Bx s={[w - 0.2, 0.012, 0.012]} p={[0, 0.87, 0.615]} m={M.steel()} />
+            <Bx s={[w - 0.012, 0.34, 0.02]} p={[0, 0.7, 0.603]} m={M.graphite()} />
+            <Bx s={[w - 0.012, 0.37, 0.02]} p={[0, 0.34, 0.603]} m={M.graphite()} />
+            <Bx s={[w - 0.2, 0.012, 0.012]} p={[0, 0.87, 0.62]} m={M.steel()} />
           </>
         )}
         {/* plinth */}
         <Bx s={[w, 0.1, 0.5]} p={[0, 0.05, 0.27]} m={M.solid('#1b1c1d', 0.6)} />
         {kind === 'oven' && (
-          // induction hob on the worktop
-          <Bx s={[0.58, 0.008, 0.5]} p={[0, WT_Y + 0.024, 0.3]} m={M.tv()} />
+          // induction hob cleanly above the worktop top (WT_Y + 0.02 = 0.92)
+          <Bx s={[0.58, 0.008, 0.5]} p={[0, WT_Y + 0.026, 0.3]} m={M.tv()} />
         )}
         {kind === 'sink' && (
           <>
-            <Bx s={[Math.min(0.5, w - 0.08), 0.012, 0.4]} p={[0, WT_Y + 0.02, 0.32]} m={M.steel()} />
-            <Bx s={[Math.min(0.44, w - 0.14), 0.014, 0.34]} p={[0, WT_Y + 0.026, 0.32]} m={M.solid('#767a7d', 0.3, 0.9)} />
+            <Bx s={[Math.min(0.5, w - 0.08), 0.008, 0.4]} p={[0, WT_Y + 0.025, 0.32]} m={M.steel()} />
+            <Bx s={[Math.min(0.44, w - 0.14), 0.004, 0.34]} p={[0, WT_Y + 0.032, 0.32]} m={M.solid('#767a7d', 0.3, 0.9)} />
             {/* gooseneck mixer */}
             <Cyl r={0.012} h={0.26} p={[0.1, WT_Y + 0.15, 0.1]} m={M.blackSteel()} seg={10} />
             <mesh position={[0.1, WT_Y + 0.28, 0.17]} rotation={[0, 0, 0]}>
@@ -78,8 +78,8 @@ export function KitchenRun(p: FurnitureProps) {
     } else {
       ups.push(
         <group key={i} position={[cx, 0, 0]}>
-          <Bx s={[w - 0.006, 0.72, upperDepth]} p={[0, 1.86, upperDepth / 2]} m={M.veneer()} />
-          <Bx s={[w - 0.012, 0.01, 0.01]} p={[0, 1.5, upperDepth + 0.004]} m={M.veneer()} />
+          <Bx s={[w - 0.006, 0.72, upperDepth]} p={[0, 1.86, upperDepth / 2 + 0.005]} m={M.veneer()} />
+          <Bx s={[w - 0.012, 0.01, 0.01]} p={[0, 1.506, upperDepth + 0.011]} m={M.veneer()} />
         </group>,
       )
     }
@@ -90,11 +90,11 @@ export function KitchenRun(p: FurnitureProps) {
       {bases}
       {/* stone worktop (2 cm overhang at the front) */}
       <Bx s={[total, 0.04, 0.64]} p={[total / 2, WT_Y, 0.31]} m={M.stone()} />
-      {/* splashback */}
-      <Bx s={[total, 0.62, 0.015]} p={[total / 2, WT_Y + 0.33, 0.0075]} m={M.stone()} />
+      {/* splashback (offset clear of wall and worktop) */}
+      <Bx s={[total, 0.61, 0.015]} p={[total / 2, WT_Y + 0.33, 0.013]} m={M.stone()} />
       {ups}
       {/* under-cabinet LED strip */}
-      <Bx s={[total, 0.008, 0.02]} p={[total / 2, 1.495, upperDepth - 0.04]} m={M.ledGlow()} shadow={false} />
+      <Bx s={[total, 0.008, 0.02]} p={[total / 2, 1.492, upperDepth - 0.04]} m={M.ledGlow()} shadow={false} />
     </G>
   )
 }
@@ -108,9 +108,9 @@ export function Peninsula(p: FurnitureProps) {
       <Bx s={[L - 0.04, 0.1, 0.5]} p={[L / 2, 0.05, 0.31]} m={M.solid('#1b1c1d', 0.6)} />
       {/* stone top with 30 cm breakfast overhang toward the stools */}
       <Bx s={[L, 0.04, 0.92]} p={[L / 2, WT_Y, 0.4]} m={M.stone()} />
-      {/* waterfall ends */}
-      <Bx s={[0.04, WT_Y, 0.92]} p={[0.02, WT_Y / 2, 0.4]} m={M.stone()} />
-      {island && <Bx s={[0.04, WT_Y, 0.92]} p={[L - 0.02, WT_Y / 2, 0.4]} m={M.stone()} />}
+      {/* waterfall ends (trimmed cleanly beneath stone top so faces never z-fight) */}
+      <Bx s={[0.04, WT_Y - 0.022, 0.92]} p={[0.02, (WT_Y - 0.022) / 2, 0.4]} m={M.stone()} />
+      {island && <Bx s={[0.04, WT_Y - 0.022, 0.92]} p={[L - 0.02, (WT_Y - 0.022) / 2, 0.4]} m={M.stone()} />}
       {/* recessed warm under-counter LED strip beneath breakfast overhang */}
       <Bx s={[L - 0.14, 0.01, 0.018]} p={[L / 2, WT_Y - 0.028, 0.64]} m={M.ledGlow()} shadow={false} />
     </G>
@@ -123,13 +123,13 @@ export function Fridge() {
     <G>
       <Bx s={[w, h, d]} p={[0, h / 2 + 0.02, 0]} m={M.blackSteel()} round={0.01} />
       {/* door seams */}
-      <Bx s={[w - 0.02, 0.006, 0.01]} p={[0, 0.66, d / 2 + 0.002]} m={M.solid('#0e0f10', 0.8)} />
-      <Bx s={[w - 0.02, 0.006, 0.01]} p={[0, 1.72, d / 2 + 0.002]} m={M.solid('#0e0f10', 0.8)} />
+      <Bx s={[w - 0.02, 0.006, 0.008]} p={[0, 0.66, d / 2 + 0.006]} m={M.solid('#0e0f10', 0.8)} />
+      <Bx s={[w - 0.02, 0.006, 0.008]} p={[0, 1.72, d / 2 + 0.006]} m={M.solid('#0e0f10', 0.8)} />
       {/* handles */}
       <Bx s={[0.018, 0.6, 0.03]} p={[w / 2 - 0.07, 1.2, d / 2 + 0.02]} m={M.steel()} />
       <Bx s={[0.018, 0.35, 0.03]} p={[w / 2 - 0.07, 0.35, d / 2 + 0.02]} m={M.steel()} />
       {/* control panel */}
-      <Bx s={[0.1, 0.06, 0.006]} p={[0, 1.45, d / 2 + 0.004]} m={M.tv()} />
+      <Bx s={[0.1, 0.06, 0.006]} p={[0, 1.45, d / 2 + 0.006]} m={M.tv()} />
     </G>
   )
 }

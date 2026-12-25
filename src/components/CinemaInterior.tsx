@@ -110,7 +110,7 @@ export default function CinemaInterior({ onExitToExterior }: Props) {
     else document.exitFullscreen?.().catch(() => {})
   }
 
-  const switchTo3DWalk = () => {
+  const switchTo3DWalk = (empty = false) => {
     const aptObj = apt ?? st().project.apartments.find((a) => a.status !== 'sold')
     if (aptObj) {
       const stationMap: Record<CinemaRoomId, string> = {
@@ -124,16 +124,18 @@ export default function CinemaInterior({ onExitToExterior }: Props) {
       const sid = stationMap[roomId] ?? 's-living'
       st().set({
         viewMode: '3d',
+        interiorMode: '3d',
+        emptyRoom: empty,
         selectedFloor: aptObj.floor,
         selectedApartmentId: aptObj.id,
         stage: 'interior',
-        walkMode: 'guided',
+        walkMode: 'free',
         stationId: sid,
         stationSeq: st().stationSeq + 1,
         roomId: roomId === 'plan' ? 'hall' : roomId,
       })
     } else {
-      st().set({ viewMode: '3d' })
+      st().set({ viewMode: '3d', emptyRoom: empty })
     }
   }
 
@@ -286,10 +288,17 @@ export default function CinemaInterior({ onExitToExterior }: Props) {
           <div className="absolute right-3 top-3 z-20 flex flex-wrap items-center justify-end gap-1.5 md:right-7 md:top-7 md:gap-2">
             <button
               className="btn !bg-black/55 !px-2.5 !py-1.5 !text-[0.62rem] backdrop-blur-md md:!px-3 md:!text-[0.66rem]"
-              onClick={switchTo3DWalk}
+              onClick={() => switchTo3DWalk(false)}
               title="Open interactive real-time 3D WASD walkthrough of this apartment"
             >
               3D Walk
+            </button>
+            <button
+              className="btn !bg-black/55 !px-2.5 !py-1.5 !text-[0.62rem] backdrop-blur-md md:!px-3 md:!text-[0.66rem]"
+              onClick={() => switchTo3DWalk(true)}
+              title="Inspect this room empty without furniture or interior objects"
+            >
+              Empty Room
             </button>
             <button
               className="btn btn-primary !px-2.5 !py-1.5 !text-[0.62rem] md:!px-3.5 md:!text-[0.66rem]"

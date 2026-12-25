@@ -28,7 +28,7 @@ export const typeA: InteriorLayout = {
     { id: 'w-west', from: [0, 0], to: [0, 7.0], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'] },
     { id: 'n-a', from: [0, 0], to: [6.0, 0], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'], openings: [{ kind: 'door-closed', at: 3.2, width: 1.0, head: 2.2 }] },
     { id: 'n-b', from: [6.0, 0], to: [10.8, 0], thickness: 0.23, exterior: true, finish: ['stucco', 'paint'] },
-    { id: 'w-east', from: [10.8, 0], to: [10.8, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'window', at: 4.4, width: 1.5, sill: 0.95, head: 2.2 }] },
+    { id: 'w-east', from: [10.8, 0], to: [10.8, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'] },
     { id: 's-a', from: [0, 7.0], to: [6.0, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'sliding', at: 0.6, width: 3.6, sill: 0, head: 2.4 }] },
     { id: 's-b', from: [6.0, 7.0], to: [10.8, 7.0], thickness: 0.23, exterior: true, finish: ['paint', 'stucco'], openings: [{ kind: 'window', at: 1.6, width: 1.7, sill: 0.95, head: 2.2 }] },
     { id: 'bath-e', from: [2.6, 0], to: [2.6, 2.8], thickness: 0.15, finish: ['tile-beige', 'paint'], openings: [{ kind: 'door', at: 1.55, width: 0.85, head: 2.1 }] },
@@ -69,7 +69,7 @@ export const typeA: InteriorLayout = {
     { id: 'wardrobe', type: 'Wardrobe', pos: [10.37, 5.4], rot: -Math.PI / 2, props: { w: 2.4, d: 0.62, h: 2.45, panels: ['oak', 'oak', 'clear'] }, blocks: [2.4, 0.62] },
     { id: 'desk', type: 'Desk', pos: [8.3, 6.75], rot: Math.PI, props: { w: 1.2 }, blocks: [1.2, 0.5] },
     // Bathroom
-    { id: 'p-t1', type: 'FinishPanel', pos: [0.115, 0.9], rot: Math.PI / 2, props: { w: 1.7, h: 2.5, mat: 'terrazzo' } },
+    { id: 'p-t1', type: 'FinishPanel', pos: [0.115, 0.92], rot: Math.PI / 2, props: { w: 1.56, h: 2.5, mat: 'terrazzo' } },
     { id: 'shower', type: 'Shower', pos: [0.6, 0.8], props: { cornerX: 0.115, cornerZ: 0.115, glassX: 1.35, glassZ: 1.7, mirrorX: true }, blocks: [0, 0] },
     { id: 'sh-g', type: 'Nothing', pos: [0.75, 1.7], blocks: [1.3, 0.05] },
     { id: 'vanity', type: 'Vanity', pos: [1.5, 2.5], rot: Math.PI, props: { w: 0.85 }, blocks: [0.85, 0.5] },
