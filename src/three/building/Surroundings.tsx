@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/useAppStore'
 import { M } from '@/three/materials/materials'
 import { facadePlaster, facadeWindowAtlas, glow, plasterBump } from '@/three/materials/textures'
 import { Acc } from './floorGeometry'
+import { ExteriorPodiumParking } from './PodiumParking'
 
 const rnd = (seed: number) => {
   let a = seed >>> 0
@@ -785,7 +786,7 @@ export default function Surroundings() {
     for (let i = 0; i < 85; i++) {
       const side = R()
       const x = (R() - 0.5) * 230, z = side < 0.5 ? -hd - 7 - R() * 58 : hd + 23 + R() * 35
-      if (Math.abs(x) < hw + 5 && z > 0 && z < hd + 23) continue
+      if (Math.abs(x) < hw + 10.5 && z > -hd - 17 && z < hd + 23) continue
       if (hitsNeighbor(x, z)) continue
       out.push({ x, z, s: 0.85 + R() * 0.75, r: R() * 6 })
     }
@@ -809,11 +810,17 @@ export default function Surroundings() {
 
   const shrubs = useMemo(() => {
     const R = rnd(11), out: { x: number; z: number; s: number; r: number }[] = []
-    for (let i = 0; i < 42; i++) out.push({ x: -38 + i * 1.85 + R() * 0.4, z: hd + 8.6 + R() * 1.2, s: 0.45 + R() * 0.45, r: R() * 6 })
+    const driveX = hw + 4.4
+    for (let i = 0; i < 42; i++) {
+      const sx = -38 + i * 1.85 + R() * 0.4
+      // Keep West Entry & East Exit parking driveways completely clear of shrubs
+      if (Math.abs(Math.abs(sx) - driveX) < 3.4) continue
+      out.push({ x: sx, z: hd + 8.6 + R() * 1.2, s: 0.45 + R() * 0.45, r: R() * 6 })
+    }
     // landscaped foreground median hedge along road edge
     for (let i = 0; i < 28; i++) out.push({ x: -34 + i * 2.5, z: hd + 20.6, s: 0.55 + R() * 0.25, r: R() * 6 })
     return out
-  }, [hd])
+  }, [hd, hw])
   const shrubGeo = useMemo(() => {
     const g1 = new THREE.DodecahedronGeometry(0.9, 1); g1.scale(1.2, 0.75, 1.1); g1.translate(0, 0.55, 0)
     const g2 = new THREE.DodecahedronGeometry(0.65, 1); g2.translate(0.55, 0.45, 0.25)
@@ -882,20 +889,31 @@ export default function Surroundings() {
           <meshBasicMaterial color="#e0d9c5" />
         </mesh>
       ))}
-      {/* sidewalk + granite curb */}
-      <mesh position={[0, 0.09, hd + 9.1]} receiveShadow>
-        <boxGeometry args={[420, 0.18, 3.0]} />
-        <meshStandardMaterial color="#8f8a81" roughness={0.92} />
-      </mesh>
-      <mesh position={[0, 0.11, hd + 10.6]} receiveShadow>
-        <boxGeometry args={[420, 0.22, 0.24]} />
-        <meshStandardMaterial color="#b5afa4" roughness={0.85} />
-      </mesh>
+      {/* sidewalk + granite curb (clean curb-cuts at West Entry & East Exit parking driveways x = ±22.2) */}
+      {[
+        { cx: -117.6, w: 185 }, // west of entry driveway (-210 .. -25.1)
+        { cx: 0, w: 38.6 },     // center promenade between driveways (-19.3 .. +19.3)
+        { cx: 117.6, w: 185 },  // east of exit driveway (+25.1 .. +210)
+      ].map((seg, idx) => (
+        <group key={idx}>
+          <mesh position={[seg.cx, 0.09, hd + 9.1]} receiveShadow>
+            <boxGeometry args={[seg.w, 0.18, 3.0]} />
+            <meshStandardMaterial color="#8f8a81" roughness={0.92} />
+          </mesh>
+          <mesh position={[seg.cx, 0.11, hd + 10.6]} receiveShadow>
+            <boxGeometry args={[seg.w, 0.22, 0.24]} />
+            <meshStandardMaterial color="#b5afa4" roughness={0.85} />
+          </mesh>
+        </group>
+      ))}
       {/* paved stone forecourt */}
-      <mesh position={[-1.5, 0.06, hd + 4.1]} receiveShadow>
-        <boxGeometry args={[hw * 2 + 10, 0.12, 8.6]} />
+      <mesh position={[0, 0.06, hd + 4.1]} receiveShadow>
+        <boxGeometry args={[hw * 2 + 2.8, 0.12, 8.6]} />
         <meshStandardMaterial map={paverTex} roughness={0.85} />
       </mesh>
+
+      {/* ground podium parking driveways, security gates, covered rear EV/visitor court & VIP drop-off */}
+      <ExteriorPodiumParking hw={hw} hd={hd} dusk={dusk} lampGlow={lampGlow} />
 
       <Instanced geo={treeTrunk} spots={trees} mat={treeMat} />
       <Instanced geo={treeCanopy} spots={trees} mat={canopyMat} />
@@ -927,8 +945,8 @@ export default function Surroundings() {
         <meshStandardMaterial vertexColors roughness={0.88} />
       </mesh>
 
-      {/* architectural streetlamps with soft dusk halos */}
-      {[-28, -12, 4, 20, 36].map((x) => (
+      {/* architectural streetlamps with soft dusk halos (clear of parking entry/exit driveways) */}
+      {[-30, -14, 0, 15, 31].map((x) => (
         <group key={x} position={[x, 0, hd + 10.2]}>
           <mesh position={[0, 3.4, 0]} castShadow><cylinderGeometry args={[0.055, 0.095, 6.8, 10]} /><meshStandardMaterial color="#252729" roughness={0.4} metalness={0.75} /></mesh>
           <mesh position={[0, 6.75, 0.45]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.04, 0.04, 0.9, 8]} /><meshStandardMaterial color="#252729" roughness={0.4} metalness={0.75} /></mesh>

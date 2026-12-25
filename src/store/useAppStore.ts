@@ -2,11 +2,13 @@ import { create } from 'zustand'
 import type { AreaUnit, PropertyConfig } from '@/types/property'
 import { defaultProject } from '@/data/projects'
 import { getInterior } from '@/data/interiors'
+import { podiumParkingLayout } from '@/data/parking/podiumParking'
 
 export type Stage = 'hero' | 'building' | 'floor' | 'entering' | 'interior' | 'exiting'
 export type Panel = 'none' | 'specs' | 'amenities' | 'location' | 'enquiry' | 'gallery'
 export type ViewMode = 'cinema' | '3d'
 export type InteriorMode = 'pano' | '3d'
+export type WalkthroughTarget = 'apartment' | 'parking'
 export type WalkMode = 'guided' | 'free' | 'scroll'
 export type TimeOfDay = 'dusk' | 'day'
 export type CamMode = 'orbit' | 'flying' | 'walk'
@@ -35,6 +37,7 @@ interface AppState {
 
   walkMode: WalkMode
   interiorMode: InteriorMode
+  walkthroughTarget: WalkthroughTarget
   stationId: string | null
   stationSeq: number
   roomId: string | null
@@ -56,6 +59,7 @@ interface AppState {
   selectFloor: (i: number | null) => void
   selectApartment: (id: string | null) => void
   enterApartment: () => void
+  enterParking: () => void
   exitInterior: (to: 'floor' | 'building') => void
   backToBuilding: () => void
   openPanel: (p: Panel, prefill?: EnquiryPrefill) => void
@@ -88,6 +92,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   reducedMotion: typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   walkMode: 'free',
   interiorMode: '3d',
+  walkthroughTarget: 'apartment',
   stationId: null,
   stationSeq: 0,
   roomId: null,
@@ -128,7 +133,20 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { selectedApartmentId, project } = get()
     const apt = project.apartments.find((a) => a.id === selectedApartmentId)
     if (!apt || apt.status === 'sold') return
-    set({ stage: 'entering', panel: 'none', interiorMode: '3d', walkMode: 'free', emptyRoom: false })
+    set({ stage: 'entering', panel: 'none', walkthroughTarget: 'apartment', interiorMode: '3d', walkMode: 'free', emptyRoom: false })
+  },
+
+  enterParking: () => {
+    set({
+      stage: 'entering',
+      selectedFloor: 0,
+      selectedApartmentId: null,
+      panel: 'none',
+      walkthroughTarget: 'parking',
+      interiorMode: '3d',
+      walkMode: 'free',
+      emptyRoom: false,
+    })
   },
 
   exitInterior: (to) => {
@@ -145,20 +163,30 @@ export const useAppStore = create<AppState>((set, get) => ({
   setCameraPreset: (preset) => set({ cameraPreset: preset, cameraPresetSeq: get().cameraPresetSeq + 1, stage: 'building', selectedFloor: null, selectedApartmentId: null }),
 
   goStation: (id) => {
-    const { selectedApartmentId, project } = get()
-    const apt = project.apartments.find((a) => a.id === selectedApartmentId)
-    const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
-    if (!type) return
-    const st = getInterior(type.interiorId).stations.find((s) => s.id === id)
+    const { selectedApartmentId, project, walkthroughTarget } = get()
+    const layout = walkthroughTarget === 'parking'
+      ? podiumParkingLayout
+      : (() => {
+          const apt = project.apartments.find((a) => a.id === selectedApartmentId)
+          const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
+          return type ? getInterior(type.interiorId) : null
+        })()
+    if (!layout) return
+    const st = layout.stations.find((s) => s.id === id)
     if (st) set({ stationId: id, stationSeq: get().stationSeq + 1, roomId: st.roomId })
   },
 
   stepStation: (d) => {
-    const { selectedApartmentId, project, stationId } = get()
-    const apt = project.apartments.find((a) => a.id === selectedApartmentId)
-    const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
-    if (!type) return
-    const stations = getInterior(type.interiorId).stations
+    const { selectedApartmentId, project, stationId, walkthroughTarget } = get()
+    const layout = walkthroughTarget === 'parking'
+      ? podiumParkingLayout
+      : (() => {
+          const apt = project.apartments.find((a) => a.id === selectedApartmentId)
+          const type = apt && project.apartmentTypes.find((t) => t.id === apt.typeId)
+          return type ? getInterior(type.interiorId) : null
+        })()
+    if (!layout) return
+    const stations = layout.stations
     const idx = stations.findIndex((s) => s.id === stationId)
     const next = stations[(idx + d + stations.length) % stations.length]
     set({ stationId: next.id, stationSeq: get().stationSeq + 1, roomId: next.roomId })

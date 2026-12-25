@@ -91,6 +91,7 @@ export default function BuildingHud() {
             onClick={(e) => e.stopPropagation()}
             className="panel absolute right-3 top-14 grid w-52 gap-1.5 p-3 text-xs"
           >
+            <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); s().enterParking() }}>Parking Walkthrough</button>
             <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); s().set({ viewMode: 'cinema' }) }}>Photorealistic View</button>
             <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); s().openPanel('gallery') }}>Render Gallery</button>
             <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); s().openPanel('specs') }}>Specifications</button>
@@ -132,6 +133,7 @@ export default function BuildingHud() {
           </div>
         )}
         <div className="flex flex-wrap gap-2">
+          <button className="btn !bg-black/50 !px-3 !py-2 backdrop-blur-md" onClick={() => s().enterParking()}>Parking tour</button>
           <button className="btn !bg-black/50 !px-3 !py-2 backdrop-blur-md" onClick={() => s().set({ explode: !explode })} aria-pressed={explode}>{explode ? 'Close exploded view' : 'Exploded view'}</button>
           <button className="btn !bg-black/50 !px-3 !py-2 backdrop-blur-md" onClick={() => s().set({ timeOfDay: tod === 'dusk' ? 'day' : 'dusk' })}>{tod === 'dusk' ? 'Switch to day' : 'Switch to dusk'}</button>
           <button className="btn !bg-black/50 !px-3 !py-2 backdrop-blur-md" onClick={() => s().set({ areaUnit: unit === 'sqft' ? 'sqm' : 'sqft' })}>{unit === 'sqft' ? 'sq ft' : 'sq m'}</button>
@@ -187,6 +189,9 @@ export default function BuildingHud() {
 
           {/* Row 3: Action tools */}
           <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto">
+            <button className="btn shrink-0 !bg-black/60 !px-2.5 !py-1.5 !text-[0.64rem] backdrop-blur-md" onClick={() => s().enterParking()}>
+              Parking Tour
+            </button>
             <button className="btn shrink-0 !bg-black/60 !px-2.5 !py-1.5 !text-[0.64rem] backdrop-blur-md" onClick={() => s().set({ explode: !explode })} aria-pressed={explode}>
               {explode ? 'Close Exploded' : 'Exploded'}
             </button>
@@ -205,9 +210,9 @@ export default function BuildingHud() {
         </div>
       )}
 
-      {/* ─── COMPARE RENDER PREVIEW CARD (positioned safely above dock on both mobile & desktop) ─── */}
+      {/* ─── COMPARE RENDER PREVIEW CARD (top-left on mobile to clear the 3-row bottom dock, bottom-left on desktop) ─── */}
       {showRef && facadeRef && stage === 'building' && (
-        <figure className="panel absolute bottom-36 left-3 z-20 w-52 p-2 md:bottom-28 md:left-6 md:w-80">
+        <figure className="panel absolute left-3 top-16 z-20 w-48 p-2 sm:w-56 md:bottom-28 md:left-6 md:top-auto md:w-80">
           <div className="relative">
             <img src={facadeRef.optimised} alt={facadeRef.title} className="max-h-52 w-full object-cover md:max-h-72" />
             <button

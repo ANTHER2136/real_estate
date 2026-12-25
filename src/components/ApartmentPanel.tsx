@@ -30,15 +30,22 @@ export default function ApartmentPanel() {
 
   return (
     <aside
-      className={`panel scroll-thin absolute bottom-0 left-0 right-0 z-20 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 transition-all md:bottom-6 md:left-6 md:right-auto md:top-20 md:max-h-none md:w-[23rem] md:p-5 ${
-        collapsed ? 'max-h-[4.6rem] overflow-hidden md:max-h-none md:overflow-y-auto' : 'max-h-[54vh]'
+      className={`panel scroll-thin absolute bottom-0 left-0 right-0 z-20 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5 transition-all md:bottom-6 md:left-6 md:right-auto md:top-20 md:max-h-none md:w-[23rem] md:p-5 ${
+        collapsed ? 'max-h-[4.9rem] overflow-hidden md:max-h-none md:overflow-y-auto' : 'max-h-[56vh]'
       }`}
     >
+      {/* Mobile drag-pill visual cue */}
+      <button
+        type="button"
+        onClick={() => setCollapsed((c) => !c)}
+        aria-label={collapsed ? 'Expand panel' : 'Collapse panel'}
+        className="mx-auto mb-2 block h-1 w-10 rounded-full bg-white/25 md:hidden"
+      />
       {/* Mobile sheet header with prev/next floor & collapse toggle so 3D floor plan stays viewable */}
       <div className="mb-2 flex items-center justify-between gap-2 md:hidden">
         <div className="flex items-center gap-1.5">
           <button
-            className="border border-white/15 bg-black/40 px-2 py-1 text-xs disabled:opacity-35"
+            className="min-h-[32px] min-w-[32px] border border-white/15 bg-black/40 px-2 py-1 text-xs disabled:opacity-35"
             disabled={floorIdx <= 0}
             onClick={() => stepFloor(-1)}
             aria-label="Previous floor"
@@ -47,7 +54,7 @@ export default function ApartmentPanel() {
           </button>
           <span className="eyebrow">{floor.kind === 'residential' ? ordinalFloor(floor.index) : floor.label}</span>
           <button
-            className="border border-white/15 bg-black/40 px-2 py-1 text-xs disabled:opacity-35"
+            className="min-h-[32px] min-w-[32px] border border-white/15 bg-black/40 px-2 py-1 text-xs disabled:opacity-35"
             disabled={floorIdx >= project.floors.length - 1}
             onClick={() => stepFloor(1)}
             aria-label="Next floor"
@@ -56,10 +63,10 @@ export default function ApartmentPanel() {
           </button>
         </div>
         <button
-          className="border border-white/15 bg-black/40 px-2.5 py-1 text-[0.65rem] uppercase tracking-wider text-white/80"
+          className="min-h-[32px] border border-white/15 bg-black/40 px-2.5 py-1 text-[0.65rem] uppercase tracking-wider text-white/80"
           onClick={() => setCollapsed((c) => !c)}
         >
-          {collapsed ? 'Show units ▲' : 'Hide ▼'}
+          {collapsed ? (floor.kind === 'ground' ? 'Show parking ▲' : floor.kind === 'terrace' ? 'Details ▲' : 'Show units ▲') : 'Hide ▼'}
         </button>
       </div>
 
@@ -68,6 +75,42 @@ export default function ApartmentPanel() {
         <h2 className="serif text-3xl">{floor.kind === 'residential' ? ordinalFloor(floor.index) : floor.label}</h2>
       </div>
       <p className="mt-1 text-xs text-white/65 md:mt-2 md:text-sm">{floor.blurb}</p>
+
+      {floor.kind === 'ground' && (
+        <div className="mt-4 border-t border-white/10 pt-4 md:mt-5 md:pt-5">
+          <div className="eyebrow">Podium Parking & Access</div>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs md:text-sm">
+            <Row k="Covered stilt bays" v="16 Resident Cars" />
+            <Row k="Visitor & surface" v="10 Covered Bays" />
+            <Row k="EV charging" v="7 Fast-Charge Bays" />
+            <Row k="Two-wheelers" v="Dedicated West Zone" />
+            <Row k="Circulation" v="One-way Entry / Exit" />
+            <Row k="Clearance & safety" v="2.4 m · Boom Gate" />
+          </dl>
+          <div className="mt-4 grid gap-2 text-xs text-white/65">
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#3de08c]" />
+              <span>EV-ready charging bays inside stilt &amp; rear court</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#3b82c4]" />
+              <span>Priority accessible bays adjacent to lift lobby</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#d6a85c]" />
+              <span>Separated residential lobby &amp; front commercial arcade</span>
+            </div>
+          </div>
+          <div className="sticky bottom-0 -mx-4 mt-4 grid gap-2 bg-[#181411] px-4 pb-2 pt-3 md:static md:mx-0 md:bg-transparent md:p-0">
+            <button className="btn btn-primary" onClick={() => st().enterParking()}>
+              Explore parking walkthrough
+            </button>
+            <button className="btn" onClick={() => st().openPanel('enquiry', { floor: 0, intent: 'visit' })}>
+              Book a site visit
+            </button>
+          </div>
+        </div>
+      )}
 
       {apts.length > 0 && (
         <>

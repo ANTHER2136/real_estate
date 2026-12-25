@@ -14,7 +14,7 @@
   --color-bad: #d9824a;
 }
 
-html, body, #root { height: 100%; height: 100dvh; }
+html, body, #root { height: 100%; height: 100dvh; width: 100%; }
 body {
   margin: 0;
   background: #14110e;
@@ -24,6 +24,7 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -69,6 +70,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .plan-tag span { opacity: 0.75; }
 .plan-tag.is-selected { border-color: var(--color-bronze); background: rgba(176, 138, 87, 0.92); color: #1b1510; }
 .plan-tag--core { opacity: 0.7; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* ——— mobile & touch ergonomics: always-readable 3D labels, larger tap targets, compact floor tags */
+@media (pointer: coarse) {
+  .hotspot { padding: 6px; }
+  .hotspot-dot { width: 22px; height: 22px; }
+  .hotspot-label { opacity: 0.92; font-size: 0.64rem; padding: 0.24rem 0.48rem; }
+}
+@media (max-width: 640px) {
+  .plan-tag { gap: 0.3rem; padding: 0.2rem 0.42rem; font-size: 0.58rem; }
+  .plan-tag i { width: 6px; height: 6px; }
+  .plan-tag--core { font-size: 0.54rem; letter-spacing: 0.1em; }
+  .btn { padding: 0.62rem 1rem; font-size: 0.72rem; letter-spacing: 0.12em; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

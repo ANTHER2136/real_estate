@@ -30,10 +30,10 @@ export default function Hero() {
         <p className="mt-3 max-w-md text-xs leading-relaxed text-white/75 sm:mt-5 sm:text-sm">
           Walk through the tower floor by floor, open a home and explore it room by room in 3D.
         </p>
-        <div className="pointer-events-auto mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
-          <button className="btn btn-primary !px-4 !py-2.5 sm:!px-5 sm:!py-3" onClick={explore}>Explore the building</button>
-          <button className="btn !bg-black/45 !px-4 !py-2.5 backdrop-blur-md sm:!px-5 sm:!py-3" onClick={() => open('gallery')}>View renders</button>
-          <button className="btn !bg-black/45 !px-4 !py-2.5 backdrop-blur-md sm:!px-5 sm:!py-3" onClick={() => open('enquiry', { intent: 'visit' })}>Book a site visit</button>
+        <div className="pointer-events-auto mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+          <button className="btn btn-primary col-span-2 !px-4 !py-3 sm:!px-5 sm:!py-3" onClick={explore}>Explore the building</button>
+          <button className="btn !bg-black/45 !px-3 !py-2.5 backdrop-blur-md sm:!px-5 sm:!py-3" onClick={() => open('gallery')}>View renders</button>
+          <button className="btn !bg-black/45 !px-3 !py-2.5 backdrop-blur-md sm:!px-5 sm:!py-3" onClick={() => open('enquiry', { intent: 'visit' })}>Book a visit</button>
         </div>
       </div>
     </div>

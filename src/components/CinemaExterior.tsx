@@ -249,47 +249,49 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
 
       {/* ─── HERO OVERLAY (Reel opening style: editorial serif + quiet-luxury micro-copy) ─── */}
       {heroMode && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-6 md:p-12">
-          <header className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 md:p-12">
+          <header className="flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <span className="flex h-8 w-8 items-center justify-center border border-white/25 bg-black/40 text-xs font-semibold tracking-widest backdrop-blur-md">
                 {project.project.builder.logoText.slice(0, 2)}
               </span>
               <span className="eyebrow">{project.project.builder.name}</span>
             </div>
-            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+            <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
               <button
-                className="btn !bg-black/45 !px-3 !py-1.5 !text-[0.68rem] backdrop-blur-md"
+                className="btn !bg-black/45 !px-2.5 !py-1.5 !text-[0.65rem] backdrop-blur-md sm:!px-3 sm:!text-[0.68rem]"
                 onClick={() => st().set({ viewMode: '3d' })}
               >
                 Switch to 3D Model
               </button>
-              <Badge prov={project.project.provenance} label="Sample project data" />
+              <span className="hidden sm:inline-flex">
+                <Badge prov={project.project.provenance} label="Sample project data" />
+              </span>
             </div>
           </header>
 
           <div className="rise max-w-2xl">
-            <div className="eyebrow mb-3 tracking-[0.3em]">
+            <div className="eyebrow mb-2.5 tracking-[0.24em] sm:mb-3 sm:tracking-[0.3em]">
               SEE IT BEFORE IT&apos;S BUILT · {project.project.address.city.toUpperCase()}
             </div>
-            <h1 className="serif text-6xl leading-[0.94] drop-shadow-[0_6px_30px_rgba(0,0,0,0.65)] md:text-8xl">
+            <h1 className="serif text-5xl leading-[0.94] drop-shadow-[0_6px_30px_rgba(0,0,0,0.65)] sm:text-6xl md:text-8xl">
               {project.project.name}
             </h1>
-            <p className="mt-4 text-xs uppercase tracking-[0.26em] text-white/75">
+            <p className="mt-3 text-[0.68rem] uppercase tracking-[0.22em] text-white/75 sm:mt-4 sm:text-xs sm:tracking-[0.26em]">
               Architecture · Visualization · Experience
             </p>
-            <p className="serif mt-3 text-2xl italic text-[var(--color-bronze-soft)] md:text-3xl">
+            <p className="serif mt-2.5 text-xl italic text-[var(--color-bronze-soft)] sm:mt-3 sm:text-2xl md:text-3xl">
               {project.project.tagline}
             </p>
-            <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
-              <button className="btn btn-primary" onClick={() => st().exploreBuilding()}>
+            <div className="pointer-events-auto mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+              <button className="btn btn-primary col-span-2" onClick={() => st().exploreBuilding()}>
                 Explore Floors
               </button>
               <button className="btn !bg-black/40 backdrop-blur-md" onClick={() => st().openPanel('gallery')}>
                 View Renders
               </button>
               <button className="btn !bg-black/40 backdrop-blur-md" onClick={() => st().openPanel('enquiry', { intent: 'visit' })}>
-                Book a Site Visit
+                Book a Visit
               </button>
             </div>
           </div>
@@ -342,7 +344,8 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
 
           {menuOpen && (
             <div className="fixed inset-0 z-30 bg-black/35 md:hidden" onClick={() => setMenuOpen(false)}>
-              <nav onClick={(e) => e.stopPropagation()} className="panel absolute right-3 top-14 grid w-48 gap-1.5 p-3 text-xs">
+              <nav onClick={(e) => e.stopPropagation()} className="panel absolute right-3 top-14 grid w-52 gap-1.5 p-3 text-xs">
+                <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().set({ viewMode: '3d' }); st().enterParking() }}>Parking Walkthrough</button>
                 <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('gallery') }}>Gallery</button>
                 <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('specs') }}>Specifications</button>
                 <button className="btn !justify-start !px-3 !py-2" onClick={() => { setMenuOpen(false); st().openPanel('amenities') }}>Amenities</button>
@@ -408,9 +411,9 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
             })}
           </div>
 
-          {/* Sleek Right Frosted-Glass Floor & Unit Drawer (matched directly to Reel t=3.2s!) */}
+          {/* Sleek Frosted-Glass Floor & Unit Drawer (full-width bottom sheet on phones, right drawer on desktop) */}
           {activeFloor && (
-            <aside className="scroll-thin absolute bottom-14 left-4 right-4 z-30 flex max-h-[55vh] flex-col overflow-y-auto border border-white/15 bg-[#12100e]/75 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl md:bottom-8 md:left-auto md:right-8 md:top-24 md:max-h-none md:w-[22.5rem] md:p-6">
+            <aside className="scroll-thin absolute bottom-0 left-0 right-0 z-30 flex max-h-[60vh] flex-col overflow-y-auto border-t border-white/15 bg-[#12100e]/88 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-xl md:bottom-8 md:left-auto md:right-8 md:top-24 md:max-h-none md:w-[22.5rem] md:border md:p-6">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="eyebrow">
@@ -509,12 +512,20 @@ export default function CinemaExterior({ onEnterResidence }: Props) {
                       Click the floor or button to step inside
                     </p>
                   </>
+                ) : activeFloor.kind === 'ground' ? (
+                  <button
+                    className="flex w-full items-center justify-between border border-white/45 bg-white/8 px-4 py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:border-[var(--color-bronze-soft)] hover:bg-[var(--color-bronze)] hover:text-[#1b1510]"
+                    onClick={() => { st().set({ viewMode: '3d' }); st().enterParking() }}
+                  >
+                    <span>Explore 3D Parking Tour</span>
+                    <span>→</span>
+                  </button>
                 ) : (
                   <button
                     className="flex w-full items-center justify-between border border-white/40 bg-white/8 px-4 py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:border-[var(--color-bronze-soft)] hover:bg-[var(--color-bronze)] hover:text-[#1b1510]"
-                    onClick={() => st().openPanel(activeFloor.kind === 'terrace' ? 'amenities' : 'specs')}
+                    onClick={() => st().openPanel('amenities')}
                   >
-                    <span>{activeFloor.kind === 'terrace' ? 'Explore Sky Amenities' : 'View Podium Specs'}</span>
+                    <span>Explore Sky Amenities</span>
                     <span>→</span>
                   </button>
                 )}

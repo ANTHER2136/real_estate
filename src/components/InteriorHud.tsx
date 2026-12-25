@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getInterior } from '@/data/interiors'
+import { podiumParkingLayout } from '@/data/parking/podiumParking'
 import { assetById } from '@/data/asset-manifest'
 import { selectApartmentObj, selectTypeObj, useAppStore } from '@/store/useAppStore'
 import { walk } from '@/three/camera/walkApi'
@@ -10,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function InteriorHud() {
   const stage = useAppStore((s) => s.stage)
+  const walkthroughTarget = useAppStore((s) => s.walkthroughTarget)
   const apt = useAppStore(selectApartmentObj)
   const type = useAppStore(selectTypeObj)
   const mode = useAppStore((s) => s.walkMode)
@@ -21,7 +23,8 @@ export default function InteriorHud() {
   const emptyRoom = useAppStore((s) => s.emptyRoom)
   const reduced = useAppStore((s) => s.reducedMotion)
   const st = useAppStore.getState
-  const layout = useMemo(() => (type ? getInterior(type.interiorId) : null), [type])
+  const isParking = walkthroughTarget === 'parking'
+  const layout = useMemo(() => (isParking ? podiumParkingLayout : type ? getInterior(type.interiorId) : null), [isParking, type])
   const [help, setHelp] = useState(true)
   const scroller = useRef<HTMLDivElement>(null)
 
@@ -39,10 +42,10 @@ export default function InteriorHud() {
 
   useEffect(() => { const t = setTimeout(() => setHelp(false), 9000); return () => clearTimeout(t) }, [])
 
-  if (stage !== 'interior' || !apt || !type || !layout) return null
+  if (stage !== 'interior' || !layout || (!isParking && (!apt || !type))) return null
   const station = layout.stations.find((s) => s.id === stationId)
   const room = layout.rooms.find((r) => r.id === station?.roomId)
-  const refAsset = room?.referenceAssetIds.map((id) => assetById(id)).find(Boolean)
+  const refAsset = !isParking ? room?.referenceAssetIds?.map((id) => assetById(id)).find(Boolean) : undefined
   const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
   return (
@@ -55,37 +58,43 @@ export default function InteriorHud() {
 
       {/* ─── TOP HUD (compact & non-overlapping on mobile, full cards on desktop) ─── */}
       <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-6">
-        <div className="panel pointer-events-auto max-w-[48%] px-3 py-2 sm:max-w-xs md:max-w-none md:px-4 md:py-3">
-          <div className="eyebrow truncate !text-[0.58rem] md:!text-[0.68rem]">
-            Apt {apt.number} · {type.name}{emptyRoom && interiorMode === '3d' ? ' · Empty shell' : ''}
+        <div className="panel pointer-events-auto max-w-[46%] px-2.5 py-2 sm:max-w-xs md:max-w-none md:px-4 md:py-3">
+          <div className="eyebrow truncate !text-[0.55rem] md:!text-[0.68rem]">
+            {isParking
+              ? `Ground · Podium Parking${emptyRoom ? ' · Empty deck' : ''}`
+              : `Apt ${apt!.number} · ${type!.name}${emptyRoom && interiorMode === '3d' ? ' · Empty shell' : ''}`}
           </div>
-          <div className="serif truncate text-lg leading-tight md:text-2xl">{room?.name ?? 'Entrance'}</div>
+          <div className="serif truncate text-base leading-tight sm:text-lg md:text-2xl">{room?.name ?? (isParking ? 'Podium Parking' : 'Entrance')}</div>
           {station && (
             <p className="mt-1 hidden max-w-xs text-xs text-white/65 md:block">
-              {emptyRoom && interiorMode === '3d'
-                ? 'Unfurnished bare shell — inspect raw room dimensions, floors, windows, and lighting.'
+              {emptyRoom && (isParking || interiorMode === '3d')
+                ? isParking
+                  ? 'Empty parking deck — inspect bare bay widths, turning radius, columns, and EV infrastructure.'
+                  : 'Unfurnished bare shell — inspect raw room dimensions, floors, windows, and lighting.'
                 : station.caption}
             </p>
           )}
         </div>
 
-        <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5 text-[0.65rem] md:gap-2 md:text-xs">
+        <div className="pointer-events-auto flex flex-wrap justify-end gap-1 text-[0.62rem] sm:gap-1.5 sm:text-[0.65rem] md:gap-2 md:text-xs">
+          {!isParking && (
+            <button
+              className="btn !bg-[#14110e]/85 !px-2 !py-1.5 backdrop-blur-md sm:!px-2.5 md:!px-3 md:!py-2"
+              onClick={() => {
+                const nextMode = interiorMode === 'pano' ? '3d' : 'pano'
+                st().set({ interiorMode: nextMode, ...(nextMode === 'pano' ? { emptyRoom: false } : {}) })
+              }}
+            >
+              <span className="md:hidden">{interiorMode === 'pano' ? '3D' : '360°'}</span>
+              <span className="hidden md:inline">{interiorMode === 'pano' ? '3D Free Walk (WASD)' : '360° Photorealistic'}</span>
+            </button>
+          )}
           <button
-            className="btn !bg-[#14110e]/85 !px-2.5 !py-1.5 backdrop-blur-md md:!px-3 md:!py-2"
-            onClick={() => {
-              const nextMode = interiorMode === 'pano' ? '3d' : 'pano'
-              st().set({ interiorMode: nextMode, ...(nextMode === 'pano' ? { emptyRoom: false } : {}) })
-            }}
-          >
-            <span className="md:hidden">{interiorMode === 'pano' ? '3D Walk' : '360° Photo'}</span>
-            <span className="hidden md:inline">{interiorMode === 'pano' ? '3D Free Walk (WASD)' : '360° Photorealistic'}</span>
-          </button>
-          <button
-            className="btn !bg-[#14110e]/85 !px-2.5 !py-1.5 backdrop-blur-md md:!px-3 md:!py-2"
+            className="btn !bg-[#14110e]/85 !px-2 !py-1.5 backdrop-blur-md sm:!px-2.5 md:!px-3 md:!py-2"
             onClick={() => st().exitInterior('floor')}
           >
-            <span className="md:hidden">← Floor</span>
-            <span className="hidden md:inline">← Back to floor</span>
+            <span className="md:hidden">{isParking ? '← Podium' : '← Floor'}</span>
+            <span className="hidden md:inline">{isParking ? '← Back to podium' : '← Back to floor'}</span>
           </button>
           <button
             className="btn hidden !bg-[#14110e]/85 !px-3 !py-2 backdrop-blur-md sm:inline-flex"
@@ -94,8 +103,8 @@ export default function InteriorHud() {
             Building
           </button>
           <button
-            className="btn btn-primary !px-2.5 !py-1.5 md:!px-3 md:!py-2"
-            onClick={() => st().openPanel('enquiry', { apartmentId: apt.id, floor: apt.floor, intent: 'enquiry' })}
+            className="btn btn-primary !px-2 !py-1.5 sm:!px-2.5 md:!px-3 md:!py-2"
+            onClick={() => st().openPanel('enquiry', isParking ? { floor: 0, intent: 'visit' } : { apartmentId: apt!.id, floor: apt!.floor, intent: 'enquiry' })}
           >
             Enquire
           </button>
@@ -104,7 +113,7 @@ export default function InteriorHud() {
 
       {/* ─── HELP PILL (auto-hides, never collides with top HUD) ─── */}
       {help && mode !== 'scroll' && (
-        <div className="pointer-events-none absolute left-1/2 top-20 z-20 max-w-[90vw] -translate-x-1/2 bg-black/65 px-3 py-1.5 text-center text-[0.68rem] tracking-wide text-white/85 backdrop-blur-sm md:top-28 md:px-4 md:py-2 md:text-xs">
+        <div className="pointer-events-none absolute left-1/2 top-24 z-20 max-w-[92vw] -translate-x-1/2 bg-black/65 px-3 py-1.5 text-center text-[0.66rem] tracking-wide text-white/85 backdrop-blur-sm md:top-28 md:px-4 md:py-2 md:text-xs">
           {interiorMode === 'pano'
             ? 'Drag 360° to look around · Pinch/scroll to zoom · Tap room hotspots'
             : coarse ? 'Drag to look · Use the stick to walk' : 'Drag to look · W A S D or arrow keys to walk · Shift to hurry'}
@@ -144,21 +153,21 @@ export default function InteriorHud() {
               {m === 'scroll' ? 'Scroll tour' : m === 'free' ? 'Free explore' : 'Guided'}
             </button>
           ))}
-          <div className="flex shrink-0 items-center" role="group" aria-label="Room furnishing">
+          <div className="flex shrink-0 items-center" role="group" aria-label={isParking ? 'Parking vehicles' : 'Room furnishing'}>
             <button
               onClick={() => st().set({ emptyRoom: false })}
               aria-pressed={!emptyRoom}
               className={`border px-2.5 py-1.5 backdrop-blur-md md:px-3 ${!emptyRoom ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]' : 'border-white/15 bg-black/55 text-white/80'}`}
             >
-              Furnished
+              {isParking ? 'Parked cars' : 'Furnished'}
             </button>
             <button
               onClick={() => st().set({ emptyRoom: true, interiorMode: '3d' })}
               aria-pressed={emptyRoom}
               className={`border border-l-0 px-2.5 py-1.5 backdrop-blur-md md:px-3 ${emptyRoom ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]' : 'border-white/15 bg-black/55 text-white/80'}`}
-              title="Hide all furniture and interior objects to inspect the empty room shell"
+              title={isParking ? 'Hide parked cars to inspect bare parking bays and clearances' : 'Hide all furniture and interior objects to inspect the empty room shell'}
             >
-              Empty room
+              {isParking ? 'Empty deck' : 'Empty room'}
             </button>
           </div>
           {refAsset && (
@@ -199,13 +208,13 @@ export default function InteriorHud() {
         </figure>
       )}
 
-      {/* Touch movement joystick: ONLY in 3D geometry walk mode on touch screens, positioned safely above the compact bottom dock */}
-      {coarse && mode !== 'scroll' && interiorMode === '3d' && <Joystick />}
+      {/* Touch movement joystick: ONLY in 3D geometry walk mode on touch screens, lifted clear of Guided controls when active */}
+      {coarse && mode !== 'scroll' && (isParking || interiorMode === '3d') && <Joystick elevated={mode === 'guided'} />}
     </>
   )
 }
 
-function Joystick() {
+function Joystick({ elevated }: { elevated?: boolean }) {
   const base = useRef<HTMLDivElement>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
   const upd = (e: React.PointerEvent) => {
@@ -221,7 +230,7 @@ function Joystick() {
   return (
     <div
       ref={base}
-      className="absolute bottom-32 left-4 z-30 h-24 w-24 touch-none rounded-full border border-white/30 bg-black/45 backdrop-blur-sm"
+      className={`absolute left-4 z-30 h-24 w-24 touch-none rounded-full border border-white/30 bg-black/45 backdrop-blur-sm ${elevated ? 'bottom-44' : 'bottom-32'}`}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); upd(e) }}
       onPointerMove={(e) => e.buttons && upd(e)}
       onPointerUp={end}

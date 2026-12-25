@@ -13,13 +13,13 @@ function Shell({ title, eyebrow, children, wide }: { title: string; eyebrow: str
     return () => window.removeEventListener('keydown', k)
   }, [close])
   return (
-    <div className="absolute inset-0 z-40 flex justify-end bg-black/45" onClick={close}>
-      <section role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`panel scroll-thin h-full w-full overflow-y-auto p-6 md:p-9 ${wide ? 'md:w-[34rem]' : 'md:w-[30rem]'}`}>
-        <div className="flex items-start justify-between">
-          <div><div className="eyebrow">{eyebrow}</div><h2 className="serif mt-1 text-4xl">{title}</h2></div>
-          <button className="btn !px-3 !py-1.5" onClick={close} aria-label="Close">✕</button>
+    <div className="absolute inset-0 z-40 flex justify-end bg-black/55 backdrop-blur-[2px]" onClick={close}>
+      <section role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`panel scroll-thin flex h-full w-full flex-col overflow-hidden ${wide ? 'md:w-[34rem]' : 'md:w-[30rem]'}`}>
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6 md:px-9 md:pt-8">
+          <div className="min-w-0"><div className="eyebrow truncate">{eyebrow}</div><h2 className="serif mt-0.5 text-3xl sm:mt-1 sm:text-4xl">{title}</h2></div>
+          <button className="btn shrink-0 !px-3 !py-2" onClick={close} aria-label="Close">✕</button>
         </div>
-        <div className="mt-6">{children}</div>
+        <div className="scroll-thin flex-1 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:px-6 md:px-9 md:pb-9 md:pt-6">{children}</div>
       </section>
     </div>
   )
@@ -94,7 +94,7 @@ export default function Panels() {
 
   return (
     <Shell title="Specifications" eyebrow="Project at a glance">
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
         <Fact k="Residential floors" v={String(p.building.residentialFloors)} />
         <Fact k="Podium" v="Ground level, retail frontage" />
         <Fact k="Apartments" v={`${p.apartments.length} homes · 4 per floor`} />

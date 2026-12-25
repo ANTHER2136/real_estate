@@ -8,6 +8,7 @@ import type { InteriorLayout, RoomKind } from '@/types/interior'
 import type { Apartment, Availability } from '@/types/property'
 import { Acc } from '@/three/building/floorGeometry'
 import { aptTransform } from '@/three/building/massing'
+import { PodiumParkingPlan } from '@/three/building/PodiumParking'
 import { buildWalls } from '@/three/interior/walls'
 import { formatArea } from '@/lib/format'
 import { computeCarpetSqm } from '@/data/interiors'
@@ -67,7 +68,9 @@ export default function FloorPlan3D({ floorIndex }: { floorIndex: number }) {
     if (root.current) root.current.scale.y = Math.max(0.001, e)
   })
 
-  if (!floor || floor.kind !== 'residential') return null
+  if (!floor) return null
+  if (floor.kind === 'ground') return <PodiumParkingPlan />
+  if (floor.kind !== 'residential') return null
   return (
     <group position={[0, floor.elevation + 0.02, 0]}>
       <group ref={root}>

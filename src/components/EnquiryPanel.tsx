@@ -35,14 +35,15 @@ export default function EnquiryPanel() {
     return <div className="rise"><h3 className="serif text-3xl">Thank you.</h3><p className="mt-2 text-sm text-white/70">Your request has reached the sales team. They will contact you on the number you provided.</p></div>
   }
 
-  const field = 'w-full border border-white/20 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[var(--color-bronze)]'
+  // 16px (text-base) on mobile prevents iOS Safari auto-zoom when focusing inputs
+  const field = 'w-full border border-white/20 bg-black/30 px-3 py-2.5 text-base sm:text-sm outline-none focus:border-[var(--color-bronze)]'
   const Err = ({ n }: { n: keyof EnquiryForm }) => (errors[n] ? <p role="alert" className="mt-1 text-xs text-[var(--color-bad)]">{String(errors[n]?.message)}</p> : null)
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
-      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Request type">
+      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" role="radiogroup" aria-label="Request type">
         {INTENTS.map((i) => (
-          <button type="button" key={i.id} role="radio" aria-checked={intent === i.id} onClick={() => setValue('intent', i.id)} className={`border px-3 py-1.5 text-xs uppercase tracking-wider ${intent === i.id ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] text-[#1b1510]' : 'border-white/20'}`}>{i.label}</button>
+          <button type="button" key={i.id} role="radio" aria-checked={intent === i.id} onClick={() => setValue('intent', i.id)} className={`border px-3 py-2 text-xs uppercase tracking-wider sm:py-1.5 ${intent === i.id ? 'border-[var(--color-bronze)] bg-[var(--color-bronze)] font-semibold text-[#1b1510]' : 'border-white/20'}`}>{i.label}</button>
         ))}
       </div>
 
@@ -78,7 +79,7 @@ export default function EnquiryPanel() {
 
       <label className="text-xs uppercase tracking-widest text-white/55">Message <span className="normal-case tracking-normal text-white/35">(optional)</span><textarea rows={3} className={`${field} mt-1`} {...register('message')} /></label>
 
-      <label className="flex items-start gap-2 text-xs text-white/65"><input type="checkbox" className="mt-0.5" {...register('consent')} />I agree to be contacted by {project.project.builder.name} about this enquiry by phone, WhatsApp or email.</label>
+      <label className="flex items-start gap-2.5 text-xs leading-relaxed text-white/65"><input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" {...register('consent')} />I agree to be contacted by {project.project.builder.name} about this enquiry by phone, WhatsApp or email.</label>
       <Err n="consent" />
 
       {status.kind === 'failed' && (
@@ -89,12 +90,12 @@ export default function EnquiryPanel() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button className="btn btn-primary" disabled={status.kind === 'sending'}>{status.kind === 'sending' ? 'Sending…' : intent === 'visit' ? 'Request site visit' : intent === 'callback' ? 'Request callback' : intent === 'brochure' ? 'Send brochure' : 'Send enquiry'}</button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <button className="btn btn-primary w-full sm:w-auto" disabled={status.kind === 'sending'}>{status.kind === 'sending' ? 'Sending…' : intent === 'visit' ? 'Request site visit' : intent === 'callback' ? 'Request callback' : intent === 'brochure' ? 'Send brochure' : 'Send enquiry'}</button>
         {intent === 'brochure' && (
-          <button type="button" className="btn" onClick={() => openBrochure(project, useAppStore.getState().areaUnit)}>Open Printable Brochure</button>
+          <button type="button" className="btn w-full sm:w-auto" onClick={() => openBrochure(project, useAppStore.getState().areaUnit)}>Open Printable Brochure</button>
         )}
-        {wa ? <a className="btn" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a> : <span className="btn !cursor-default opacity-40" title="Set VITE_WHATSAPP_NUMBER to enable">WhatsApp not configured</span>}
+        {wa ? <a className="btn w-full sm:w-auto" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a> : <span className="btn w-full !cursor-default opacity-40 sm:w-auto" title="Set VITE_WHATSAPP_NUMBER to enable">WhatsApp not configured</span>}
       </div>
       {intent === 'brochure' && <p className="text-xs text-white/55">You can preview or print the provisional project brochure directly above, or submit your email for an official developer brochure.</p>}
     </form>

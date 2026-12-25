@@ -5,6 +5,7 @@ import { ToneMappingMode } from 'postprocessing'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { getInterior } from '@/data/interiors'
+import { podiumParkingLayout } from '@/data/parking/podiumParking'
 import { selectApartmentObj, selectTypeObj, useAppStore } from '@/store/useAppStore'
 import Building from './building/Building'
 import SkyLights from './building/SkyLights'
@@ -16,6 +17,7 @@ import FloorPlan3D from './floor/FloorPlan3D'
 import { buildCollision } from './interior/collision'
 import Interior from './interior/Interior'
 import PanoInterior from './interior/PanoInterior'
+import ParkingInterior from './parking/ParkingWalkthrough'
 
 export const isLowPower = () =>
   typeof window !== 'undefined' &&
@@ -104,6 +106,7 @@ function Exterior() {
 
 function InteriorScene({ lowGpu }: { lowGpu: boolean }) {
   const stage = useAppStore((s) => s.stage)
+  const walkthroughTarget = useAppStore((s) => s.walkthroughTarget)
   const apt = useAppStore(selectApartmentObj)
   const type = useAppStore(selectTypeObj)
   const bathFinish = useAppStore((s) => s.bathFinish)
@@ -113,7 +116,11 @@ function InteriorScene({ lowGpu }: { lowGpu: boolean }) {
   const stationId = useAppStore((s) => s.stationId)
   const stationSeq = useAppStore((s) => s.stationSeq)
   const playing = useAppStore((s) => s.guidedPlaying)
-  const layout = useMemo(() => (type ? getInterior(type.interiorId) : null), [type])
+  const isParking = walkthroughTarget === 'parking'
+  const layout = useMemo(
+    () => (isParking ? podiumParkingLayout : type ? getInterior(type.interiorId) : null),
+    [isParking, type],
+  )
   const collision = useMemo(() => (layout ? buildCollision(layout, { includeFurniture: !emptyRoom }) : null), [layout, emptyRoom])
   const timer = useRef<number | null>(null)
 
@@ -125,16 +132,30 @@ function InteriorScene({ lowGpu }: { lowGpu: boolean }) {
 
   // guided tour auto-advance for 3D walk mode (PanoInterior handles its own smooth dwell advance)
   useEffect(() => {
-    if (interiorMode === 'pano') return
+    if (!isParking && interiorMode === 'pano') return
     walk.onArrive = () => {
       if (timer.current) window.clearTimeout(timer.current)
       if (useAppStore.getState().guidedPlaying) timer.current = window.setTimeout(() => useAppStore.getState().stepStation(1), 3400)
     }
     return () => { walk.onArrive = null; if (timer.current) window.clearTimeout(timer.current) }
-  }, [interiorMode])
-  useEffect(() => { if (interiorMode === '3d' && playing && stationId && !walk.moving) walk.onArrive?.(stationId) }, [interiorMode, playing, stationId])
+  }, [interiorMode, isParking])
+  useEffect(() => { if ((isParking || interiorMode === '3d') && playing && stationId && !walk.moving) walk.onArrive?.(stationId) }, [isParking, interiorMode, playing, stationId])
 
-  if (stage !== 'interior' || !apt || !layout || !collision) return null
+  if (stage !== 'interior' || !layout || !collision) return null
+  if (isParking) {
+    return (
+      <>
+        <ParkingInterior
+          emptyDeck={emptyRoom}
+          showHotspots={walkMode === 'free'}
+          quality={lowGpu ? 'low' : 'high'}
+          onGoto={(id) => useAppStore.getState().goStation(id)}
+        />
+        <WalkController layout={layout} collision={collision} />
+      </>
+    )
+  }
+  if (!apt) return null
   if (interiorMode === 'pano') {
     return (
       <PanoInterior
